@@ -1,0 +1,111 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Avatar } from "@/components/Avatar";
+import { Pagination } from "@/components/Pagination";
+import { StoryCard } from "@/components/Stories";
+import { getAuthor, getPosts, getTag } from "@/lib/ghost";
+import { compactNumber } from "@/lib/format";
+import { absoluteUrl, POSTS_PER_PAGE } from "@/lib/site";
+
+export function parsePage(raw: string | undefined): number {
+  const n = raw === undefined ? 1 : Number.parseInt(raw, 10);
+  if (!Number.isInteger(n) || n < 1 || String(n) !== (raw ?? "1")) notFound();
+  return n;
+}
+
+const pageSuffix = (page: number) => (page > 1 ? ` — Page ${page}` : "");
+const pagePath = (base: string, page: number) => (page > 1 ? `${base}/page/${page}/` : `${base}/`);
+
+function Grid({ posts }: { posts: Awaited<ReturnType<typeof getPosts>>["posts"] }) {
+  return (
+    <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {posts.map((p, i) => (
+        <StoryCard key={p.id} post={p} priority={i < 3} />
+      ))}
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------------- tag */
+
+export async function tagMetadata(slug: string, page: number): Promise<Metadata> {
+  const tag = await getTag(slug);
+  if (!tag) return { title: "Topic not found" };
+  const description = tag.meta_description ?? tag.description ?? `Latest ${tag.name} stories, explainers and updates from EtherWorld.`;
+  return {
+    title: `${tag.meta_title ?? tag.name}${pageSuffix(page)}`,
+    description,
+    alternates: { canonical: pagePath(`/tag/${tag.slug}`, page) },
+    openGraph: { title: tag.name, description, url: absoluteUrl(pagePath(`/tag/${tag.slug}`, page)), images: tag.feature_image ? [tag.feature_image] : undefined },
+  };
+}
+
+export async function TagListing({ slug, page }: { slug: string; page: number }) {
+  const tag = await getTag(slug);
+  if (!tag) notFound();
+  const { posts, pagination } = await getPosts({ limit: POSTS_PER_PAGE, page, filter: `tag:${tag.slug}` });
+  if (page > pagination.pages && page > 1) notFound();
+
+  return (
+    <div className="page-container py-12 md:py-16">
+      <header className="mb-12 max-w-3xl border-b border-ink pb-8">
+        <p className="kicker">Topic</p>
+        <h1 className="mt-2 font-display text-5xl font-semibold tracking-[-0.025em] text-ink md:text-6xl">{tag.name}</h1>
+        {tag.description && <p className="mt-4 text-lg leading-relaxed text-ink-2">{tag.description}</p>}
+        <p className="mt-4 text-sm font-semibold text-muted">{compactNumber(pagination.total)} stories</p>
+      </header>
+      <Grid posts={posts} />
+      <Pagination basePath={`/tag/${tag.slug}`} pagination={pagination} />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ author */
+
+export async function authorMetadata(slug: string, page: number): Promise<Metadata> {
+  const author = await getAuthor(slug);
+  if (!author) return { title: "Author not found" };
+  const description = author.meta_description ?? author.bio ?? `Stories by ${author.name} on EtherWorld.`;
+  return {
+    title: `${author.meta_title ?? author.name}${pageSuffix(page)}`,
+    description,
+    alternates: { canonical: pagePath(`/author/${author.slug}`, page) },
+    openGraph: { title: author.name, description, url: absoluteUrl(pagePath(`/author/${author.slug}`, page)), images: author.profile_image ? [author.profile_image] : undefined },
+  };
+}
+
+export async function AuthorListing({ slug, page }: { slug: string; page: number }) {
+  const author = await getAuthor(slug);
+  if (!author) notFound();
+  const { posts, pagination } = await getPosts({ limit: POSTS_PER_PAGE, page, filter: `author:${author.slug}` });
+  if (page > pagination.pages && page > 1) notFound();
+
+  return (
+    <div className="page-container py-12 md:py-16">
+      <header className="mb-12 flex max-w-3xl flex-col gap-6 border-b border-ink pb-8 sm:flex-row sm:items-center">
+        <Avatar src={author.profile_image} name={author.name} size={104} />
+        <div>
+          <p className="kicker">Author</p>
+          <h1 className="mt-1 font-display text-4xl font-semibold tracking-[-0.02em] text-ink md:text-5xl">{author.name}</h1>
+          {author.bio && <p className="mt-3 whitespace-pre-line text-[1.05rem] leading-relaxed text-ink-2">{author.bio}</p>}
+          <p className="mt-3 flex flex-wrap gap-x-4 text-sm font-semibold text-muted">
+            <span>{compactNumber(pagination.total)} stories</span>
+            {author.location && <span>{author.location}</span>}
+            {author.twitter && (
+              <a className="text-accent-text hover:underline" href={`https://twitter.com/${author.twitter.replace(/^@/, "")}`} target="_blank" rel="noopener noreferrer">
+                {author.twitter}
+              </a>
+            )}
+            {author.website && (
+              <a className="text-accent-text hover:underline" href={author.website} target="_blank" rel="noopener noreferrer">
+                Website
+              </a>
+            )}
+          </p>
+        </div>
+      </header>
+      <Grid posts={posts} />
+      <Pagination basePath={`/author/${author.slug}`} pagination={pagination} />
+    </div>
+  );
+}

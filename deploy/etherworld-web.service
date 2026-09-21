@@ -1,0 +1,28 @@
+# /etc/systemd/system/etherworld-web.service
+[Unit]
+Description=EtherWorld Next.js front-end
+After=network.target
+# ghost-cli names its unit after the domain, e.g. ghost_etherworld-co.service (check: systemctl list-units 'ghost_*')
+Wants=ghost_etherworld-co.service
+After=ghost_etherworld-co.service
+
+[Service]
+Type=simple
+User=etherworld-web
+Group=etherworld-web
+WorkingDirectory=/var/www/etherworld-web
+EnvironmentFile=/etc/etherworld-web.env
+Environment=NODE_ENV=production
+# Adjust the node path if needed (`which node`). Next listens on loopback only — nginx is the public face.
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=on-failure
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
