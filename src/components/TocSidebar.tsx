@@ -11,16 +11,29 @@ export function TocSidebar({ headings }: { headings: Heading[] }) {
     const els = headings.map((h) => document.getElementById(h.id)).filter((e): e is HTMLElement => !!e);
     if (els.length === 0) return;
 
-    // A heading is "current" once it crosses the upper part of the viewport, until the next one does.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-96px 0px -68% 0px", threshold: 0 },
-    );
-    els.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    // Current section = the last heading that has scrolled past the sticky header. Deterministic, so a TOC click
+    // (which scrolls the heading to just under the header) always lands on that same entry.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = els[0].id;
+      for (const el of els) {
+        if (el.getBoundingClientRect().top <= 140) current = el.id;
+        else break;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, [headings]);
 
   return (

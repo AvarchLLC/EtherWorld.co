@@ -19,7 +19,7 @@ import { processArticleHtml } from "@/lib/content";
 import { getEipMetas } from "@/lib/eip";
 import { formatDate, formatDateLong, readingLabel } from "@/lib/format";
 import { getPageBySlug, getPostBySlug, getPosts, getRelatedPosts, getSettings, kickerTag, publicTags } from "@/lib/ghost";
-import { SPONSORS, startIndexFor } from "@/lib/sponsors";
+import { SPONSORS } from "@/lib/sponsors";
 import { absoluteUrl, COMMENTS_SRC, GHOST_URL, MEMBERS_UI, SITE_NAME } from "@/lib/site";
 import type { Post } from "@/lib/types";
 import "@/styles/ghost-cards.css";
@@ -274,7 +274,7 @@ async function Article({ post }: { post: Post }) {
                     <TocSidebar headings={headings} />
                   </div>
                 )}
-                <SponsorCard items={SPONSORS} start={startIndexFor(post.slug, SPONSORS.length)} />
+                <SponsorCard items={SPONSORS} />
                 {popular.length > 0 && (
                   <section aria-labelledby="popular">
                     <p id="popular" className="mb-4 flex items-center gap-2.5 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-accent-text">

@@ -4,7 +4,8 @@
  *  kind "sponsor" → a paid placement, labelled "Sponsored" and linked rel="sponsored"
  *  kind "house"   → EtherWorld's own promos (partnerships, internships, EIPsInsight), labelled "EtherWorld"
  *
- * Carried over from the Ghost theme's sidebar rotator.
+ * Carried over from the Ghost theme's sidebar rotator. The first entry is always shown first (then the card rotates), so
+ * put the paying sponsor at the top.
  */
 export type Sponsor = {
   id: string;
@@ -53,10 +54,3 @@ export const SPONSORS: Sponsor[] = [
     cta: "Apply now",
   },
 ];
-
-/** Stable, dependency-free string hash → which ad a given article starts on (same on server and client). */
-export function startIndexFor(seed: string, count: number): number {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
-  return Math.abs(h) % Math.max(count, 1);
-}

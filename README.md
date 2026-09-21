@@ -26,6 +26,14 @@ npm run build && npm start   # production
 
 | `GHOST_ADMIN_API_KEY` | Server-side only. Lets signed-in members read members-only posts (the public API only returns the free preview). Optional. |
 
+## Article page & ads
+
+Articles use a three-column layout on wide screens: a sticky **share rail**, the reading column, and a sticky **sidebar** (live "In this article" list,
+a rotating promo card, and Most popular from the `#trending` tag). On narrower screens the sidebar drops below the article and share buttons move under the byline.
+
+**Ads / sponsors live in one file: [`src/lib/sponsors.ts`](src/lib/sponsors.ts).** Add, remove or reorder entries; the first one is always shown first, then the card rotates
+every 9 s (pauses on hover, never rotates for reduced-motion users). `kind: "sponsor"` is labelled *Sponsored* and linked `rel="sponsored"`; `kind: "house"` is labelled *EtherWorld*.
+
 ## Members, login and comments
 
 Ghost still owns members. Ghost and this site share one origin in production (nginx routes `/ghost/`, `/members/`, `/content/` … to Ghost),
