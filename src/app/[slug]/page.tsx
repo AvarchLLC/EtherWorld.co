@@ -11,12 +11,15 @@ import { GatedContent } from "@/components/GatedContent";
 import { JsonLd } from "@/components/JsonLd";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { ShareBar } from "@/components/ShareBar";
+import { SponsorCard } from "@/components/SponsorCard";
 import { StoryCard } from "@/components/Stories";
 import { Toc } from "@/components/Toc";
+import { TocSidebar } from "@/components/TocSidebar";
 import { processArticleHtml } from "@/lib/content";
 import { getEipMetas } from "@/lib/eip";
-import { formatDateLong, readingLabel } from "@/lib/format";
-import { getPageBySlug, getPostBySlug, getPosts, getRelatedPosts, getSettings, publicTags } from "@/lib/ghost";
+import { formatDate, formatDateLong, readingLabel } from "@/lib/format";
+import { getPageBySlug, getPostBySlug, getPosts, getRelatedPosts, getSettings, kickerTag, publicTags } from "@/lib/ghost";
+import { SPONSORS, startIndexFor } from "@/lib/sponsors";
 import { absoluteUrl, COMMENTS_SRC, GHOST_URL, MEMBERS_UI, SITE_NAME } from "@/lib/site";
 import type { Post } from "@/lib/types";
 import "@/styles/ghost-cards.css";
@@ -93,7 +96,7 @@ function StaticPage({ page }: { page: Post }) {
   return (
     <div className="article-shell page-container py-12 md:py-16">
       <header className="mx-auto max-w-3xl text-center">
-        <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-ink md:text-6xl">{page.title}</h1>
+        <h1 className="font-display text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-ink md:text-6xl">{page.title}</h1>
         {page.custom_excerpt && <p className="mt-5 font-display text-xl italic leading-relaxed text-ink-2">{page.custom_excerpt}</p>}
       </header>
       <div className="mt-12 prose-ew" dangerouslySetInnerHTML={{ __html: html }} />
@@ -111,7 +114,14 @@ async function Article({ post }: { post: Post }) {
   // Members-only posts: the cached page carries only Ghost's free preview; members get the rest via /api/member-content.
   const gated = post.visibility !== "public";
 
-  const [related, eipMetas, settings] = await Promise.all([getRelatedPosts(post, 3), getEipMetas(eips.slice(0, 6)), getSettings()]);
+  const [related, eipMetas, settings, popularRes] = await Promise.all([
+    getRelatedPosts(post, 3),
+    getEipMetas(eips.slice(0, 6)),
+    getSettings(),
+    getPosts({ limit: 5, filter: `tag:hash-trending+id:-${post.id}` }),
+  ]);
+  const popular = popularRes.posts.slice(0, 4);
+  const sidebarToc = !gated && headings.length >= 3;
   const showComments = MEMBERS_UI && settings.comments_enabled !== "off" && !!process.env.GHOST_CONTENT_API_KEY;
 
   return (
@@ -139,25 +149,25 @@ async function Article({ post }: { post: Post }) {
 
       <article className="article-shell">
         {/* Headline block */}
-        <header className="page-container pt-10 md:pt-16">
+        <header className="glow-top page-container pt-12 md:pt-20">
           <div className="mx-auto max-w-3xl text-center">
             {tags.length > 0 && (
               <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
                 {tags.slice(0, 3).map((t) => (
-                  <Link key={t.id} href={`/tag/${t.slug}/`} className="kicker hover:underline">
+                  <Link key={t.id} href={`/tag/${t.slug}/`} className="kicker-pill">
                     {t.name}
                   </Link>
                 ))}
               </p>
             )}
-            <h1 className="mt-4 font-display text-[2.35rem] font-semibold leading-[1.06] tracking-[-0.025em] text-ink sm:text-5xl md:text-[3.6rem]">
+            <h1 className="mt-4 font-display text-[2.4rem] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-5xl md:text-[4rem]">
               {post.title}
             </h1>
             {post.custom_excerpt && (
               <p className="mx-auto mt-6 max-w-2xl font-display text-[1.3rem] leading-relaxed text-ink-2 text-pretty md:text-2xl">{post.custom_excerpt}</p>
             )}
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm text-muted">
+            <div className="mx-auto mt-9 flex max-w-xl flex-wrap items-center justify-center gap-x-5 gap-y-3 border-y border-line py-4 text-sm text-muted">
               <div className="flex items-center gap-3">
                 <span className="flex -space-x-2">
                   {post.authors?.map((a) => (
@@ -181,13 +191,16 @@ async function Article({ post }: { post: Post }) {
                 </span>
               </div>
             </div>
+            <div className="mt-6 xl:hidden">
+              <ShareBar url={url} title={post.title} variant="inline" />
+            </div>
           </div>
         </header>
 
         {/* Hero image */}
         {post.feature_image && (
           <figure className="page-container mt-10 md:mt-14">
-            <div className="relative mx-auto aspect-[16/9] max-w-5xl overflow-hidden rounded-xl bg-surface">
+            <div className="hero-frame mx-auto max-w-5xl">
               <Cover src={post.feature_image} alt={post.feature_image_alt ?? post.title} priority sizes="(min-width:1024px) 64rem, 100vw" />
             </div>
             {post.feature_image_caption && (
@@ -199,56 +212,105 @@ async function Article({ post }: { post: Post }) {
           </figure>
         )}
 
-        {/* Body */}
+        {/* Body: share rail | reading column | sticky sidebar (xl+); single column below */}
         <div className="page-container mt-12 md:mt-16">
-          {!gated && !isWeekly && post.reading_time >= 4 && headings.length >= 3 && <Toc headings={headings} />}
-          {gated ? (
-            <GatedContent slug={post.slug} previewHtml={html} paid={post.visibility !== "members"} />
-          ) : (
-            <div id="article-body" className="prose-ew" dangerouslySetInnerHTML={{ __html: html }} />
-          )}
+          <div className="article-grid">
+            <div className="hidden xl:block">
+              <div className="sticky top-28">
+                <ShareBar url={url} title={post.title} variant="rail" />
+              </div>
+            </div>
 
-          <EipPanel eips={eipMetas} />
+            <div className="min-w-0">
+              {!gated && !isWeekly && post.reading_time >= 4 && headings.length >= 3 && (
+                <div className="xl:hidden">
+                  <Toc headings={headings} />
+                </div>
+              )}
+              {gated ? (
+                <GatedContent slug={post.slug} previewHtml={html} paid={post.visibility !== "members"} />
+              ) : (
+                <div id="article-body" className="prose-ew" dangerouslySetInnerHTML={{ __html: html }} />
+              )}
 
-          <div className="mx-auto mt-14 max-w-[44rem] space-y-8 border-t border-line pt-8">
-            {tags.length > 0 && (
-              <ul className="flex flex-wrap gap-2">
-                {tags.map((t) => (
-                  <li key={t.id}>
-                    <Link href={`/tag/${t.slug}/`} className="rounded-full bg-surface px-3.5 py-1.5 text-[0.8rem] font-semibold text-ink-2 transition-colors hover:bg-accent hover:text-on-accent">
-                      {t.name}
-                    </Link>
-                  </li>
+              <EipPanel eips={eipMetas} />
+
+              <div className="mt-14 space-y-8 border-t border-line pt-8">
+                {tags.length > 0 && (
+                  <ul className="flex flex-wrap gap-2">
+                    {tags.map((t) => (
+                      <li key={t.id}>
+                        <Link href={`/tag/${t.slug}/`} className="rounded-full bg-surface px-3.5 py-1.5 text-[0.8rem] font-semibold text-ink-2 transition-colors hover:bg-accent hover:text-on-accent">
+                          {t.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <ShareBar url={url} title={post.title} variant="footer" />
+                {post.authors?.map((a) => (
+                  <AuthorCard key={a.id} author={a} />
                 ))}
-              </ul>
-            )}
-            <ShareBar url={url} title={post.title} />
-            {post.authors?.map((a) => (
-              <AuthorCard key={a.id} author={a} />
-            ))}
-          </div>
+              </div>
 
-          {showComments && (
-            <Comments
-              key={post.id}
-              postId={post.id}
-              ghostUrl={GHOST_URL}
-              apiKey={process.env.GHOST_CONTENT_API_KEY!}
-              scriptSrc={COMMENTS_SRC}
-              accentColor={settings.accent_color ?? "#8B1E2D"}
-              publication={settings.title}
-              mode={settings.comments_enabled === "paid" ? "paid" : "all"}
-            />
-          )}
+              {showComments && (
+                <Comments
+                  key={post.id}
+                  postId={post.id}
+                  ghostUrl={GHOST_URL}
+                  apiKey={process.env.GHOST_CONTENT_API_KEY!}
+                  scriptSrc={COMMENTS_SRC}
+                  accentColor={settings.accent_color ?? "#8B1E2D"}
+                  publication={settings.title}
+                  mode={settings.comments_enabled === "paid" ? "paid" : "all"}
+                />
+              )}
+            </div>
+
+            <aside aria-label="Article extras" className="mt-16 xl:mt-0">
+              <div className="space-y-8 xl:sticky xl:top-28 xl:max-h-[calc(100vh-8rem)] xl:overflow-y-auto xl:pb-2 xl:pr-1 xl:[scrollbar-width:thin]">
+                {sidebarToc && (
+                  <div className="hidden xl:block">
+                    <TocSidebar headings={headings} />
+                  </div>
+                )}
+                <SponsorCard items={SPONSORS} start={startIndexFor(post.slug, SPONSORS.length)} />
+                {popular.length > 0 && (
+                  <section aria-labelledby="popular">
+                    <p id="popular" className="mb-4 flex items-center gap-2.5 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-accent-text">
+                      <span aria-hidden className="h-px w-5 bg-hi" />
+                      Most popular
+                    </p>
+                    <ol className="divide-y divide-line">
+                      {popular.map((p, i) => (
+                        <li key={p.id} className="story relative flex gap-3.5 py-3.5 first:pt-0 last:pb-0">
+                          <span aria-hidden className="numeral w-7 shrink-0 text-[1.9rem]">{i + 1}</span>
+                          <div className="min-w-0">
+                            <p className="kicker">{kickerTag(p)?.name}</p>
+                            <Link href={`/${p.slug}/`} className="story-title mt-0.5 block font-display text-[0.98rem] font-semibold leading-snug text-ink transition-colors after:absolute after:inset-0">
+                              {p.title}
+                            </Link>
+                            <time dateTime={p.published_at} className="mt-1 block text-xs text-muted">{formatDate(p.published_at)}</time>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                )}
+              </div>
+            </aside>
+          </div>
         </div>
       </article>
 
       {related.length > 0 && (
-        <section className="page-container mt-20 md:mt-28" aria-labelledby="related">
-          <div className="mb-7 border-b border-ink pb-3">
-            <h2 id="related" className="font-display text-2xl font-semibold tracking-tight text-ink md:text-[1.9rem]">
+        <section className="page-container mt-24 md:mt-32" aria-labelledby="related">
+          <div className="mb-8">
+            <p className="flex items-center gap-2.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-accent-text"><span aria-hidden className="h-px w-6 bg-hi" />More from EtherWorld</p>
+            <h2 id="related" className="mt-2 font-display text-[2rem] font-semibold leading-none tracking-[-0.025em] text-ink md:text-[2.4rem]">
               Keep reading
             </h2>
+            <div className="rule-gold mt-5" />
           </div>
           <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((p) => (

@@ -5,8 +5,8 @@ import type { Post } from "@/lib/types";
 import { Cover } from "./Cover";
 
 /**
- * Story cards use the "stretched link" pattern: the headline link covers the whole card,
- * and the kicker link sits above it — so we never nest one <a> inside another.
+ * Story cards use the "stretched link" pattern: the headline link covers the whole card and the kicker link sits above it,
+ * so an <a> is never nested inside another <a>. Thumbnails are 16:9 art with their own headline plate — always show them whole.
  */
 
 function Kicker({ post }: { post: Post }) {
@@ -31,7 +31,7 @@ function Lock() {
 function Meta({ post, showReading = true }: { post: Post; showReading?: boolean }) {
   const author = post.authors?.[0];
   return (
-    <p className="text-[0.8rem] text-muted">
+    <p className="text-[0.78rem] text-muted">
       {author && <span className="font-semibold text-ink-2">{author.name}</span>}
       {author && <span aria-hidden> · </span>}
       <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>
@@ -47,21 +47,36 @@ function Meta({ post, showReading = true }: { post: Post; showReading?: boolean 
   );
 }
 
-/** Standard vertical card: image, kicker, headline, excerpt, byline. */
+function Star() {
+  return (
+    <span
+      title="Editor's pick"
+      className="absolute left-3 top-3 z-10 inline-flex size-7 items-center justify-center rounded-full bg-[#1c1409]/80 text-[#e6c08a] ring-1 ring-[#e6c08a]/40 backdrop-blur-sm"
+    >
+      <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="m12 2.8 2.7 5.9 6.4.7-4.8 4.3 1.4 6.3L12 16.7l-5.7 3.3 1.4-6.3L2.9 9.4l6.4-.7z" />
+      </svg>
+      <span className="sr-only">Editor’s pick</span>
+    </span>
+  );
+}
+
+/** Standard vertical card. */
 export function StoryCard({ post, priority = false, excerpt = true }: { post: Post; priority?: boolean; excerpt?: boolean }) {
   return (
     <article className="story relative flex flex-col">
-      <div className="story-media relative aspect-[16/10] overflow-hidden rounded-lg bg-surface">
+      <div className="frame story-media aspect-video">
+        {post.featured && <Star />}
         <Cover src={post.feature_image} alt={post.feature_image_alt ?? ""} priority={priority} sizes="(min-width:1024px) 26vw, (min-width:640px) 45vw, 92vw" />
       </div>
       <div className="mt-4 flex flex-1 flex-col gap-2">
         <Kicker post={post} />
-        <h3 className="story-title font-display text-[1.3rem] font-semibold leading-[1.22] tracking-[-0.01em] text-ink">
+        <h3 className="story-title font-display text-[1.28rem] font-semibold leading-[1.2] tracking-[-0.015em] text-ink transition-colors">
           <Link href={`/${post.slug}/`} className="after:absolute after:inset-0">
             {post.title}
           </Link>
         </h3>
-        {excerpt && <p className="clamp-2 text-[0.95rem] leading-relaxed text-ink-2">{post.custom_excerpt ?? post.excerpt}</p>}
+        {excerpt && <p className="clamp-2 text-[0.93rem] leading-relaxed text-ink-2">{post.custom_excerpt ?? post.excerpt}</p>}
         <div className="mt-auto pt-1">
           <Meta post={post} />
         </div>
@@ -70,18 +85,35 @@ export function StoryCard({ post, priority = false, excerpt = true }: { post: Po
   );
 }
 
-/** Compact row: headline + byline with a small thumbnail. */
-export function StoryRow({ post, index }: { post: Post; index?: number }) {
+/** Wide feature card: art left, copy right (stacks on mobile). */
+export function FeatureCard({ post }: { post: Post }) {
+  return (
+    <article className="story relative grid items-center gap-6 md:grid-cols-[1.25fr_1fr] md:gap-8">
+      <div className="frame story-media aspect-video">
+        {post.featured && <Star />}
+        <Cover src={post.feature_image} alt={post.feature_image_alt ?? ""} priority sizes="(min-width:1024px) 40vw, 100vw" />
+      </div>
+      <div className="flex flex-col gap-3">
+        <Kicker post={post} />
+        <h3 className="story-title font-display text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.025em] text-ink transition-colors md:text-[2rem]">
+          <Link href={`/${post.slug}/`} className="after:absolute after:inset-0">
+            {post.title}
+          </Link>
+        </h3>
+        <p className="clamp-3 text-[1rem] leading-relaxed text-ink-2">{post.custom_excerpt ?? post.excerpt}</p>
+        <Meta post={post} />
+      </div>
+    </article>
+  );
+}
+
+/** Compact row: thumbnail + headline (used in lists). */
+export function StoryRow({ post }: { post: Post }) {
   return (
     <article className="story relative flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-      {index !== undefined && (
-        <span aria-hidden className="w-7 shrink-0 font-display text-3xl font-semibold leading-none text-accent-text/80 tabular-nums">
-          {index}
-        </span>
-      )}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Kicker post={post} />
-        <h3 className="story-title font-display text-[1.08rem] font-semibold leading-snug text-ink">
+        <h3 className="story-title font-display text-[1.06rem] font-semibold leading-snug text-ink transition-colors">
           <Link href={`/${post.slug}/`} className="after:absolute after:inset-0">
             {post.title}
           </Link>
@@ -89,52 +121,50 @@ export function StoryRow({ post, index }: { post: Post; index?: number }) {
         <Meta post={post} showReading={false} />
       </div>
       {post.feature_image && (
-        <div className="story-media relative aspect-square w-20 shrink-0 overflow-hidden rounded-md bg-surface sm:w-24">
-          <Cover src={post.feature_image} alt="" sizes="96px" />
+        <div className="frame story-media aspect-video w-28 shrink-0 !rounded-lg sm:w-32">
+          <Cover src={post.feature_image} alt="" sizes="128px" />
         </div>
       )}
     </article>
   );
 }
 
-/** Hero story: large image with the headline underneath (magazine cover feel). */
-export function LeadStory({ post }: { post: Post }) {
+/** Ranked, text-only row with a big outlined numeral (Trending). */
+export function RankRow({ post, rank }: { post: Post; rank: number }) {
   return (
-    <article className="story relative">
-      <div className="story-media relative aspect-[16/10] overflow-hidden rounded-xl bg-surface">
-        <Cover src={post.feature_image} alt={post.feature_image_alt ?? ""} priority sizes="(min-width:1024px) 55vw, 100vw" />
-      </div>
-      <div className="mt-5 flex flex-col gap-3">
+    <article className="story relative flex items-start gap-4 py-4 first:pt-0 last:pb-0">
+      <span aria-hidden className="numeral w-11 shrink-0 text-[2.6rem]">
+        {rank}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Kicker post={post} />
-        <h2 className="story-title font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[2.6rem]">
+        <h3 className="story-title font-display text-[1.06rem] font-semibold leading-snug text-ink transition-colors">
           <Link href={`/${post.slug}/`} className="after:absolute after:inset-0">
             {post.title}
           </Link>
-        </h2>
-        <p className="clamp-3 max-w-2xl text-lg leading-relaxed text-ink-2">{post.custom_excerpt ?? post.excerpt}</p>
-        <Meta post={post} />
+        </h3>
+        <Meta post={post} showReading={false} />
       </div>
     </article>
   );
 }
 
-/** Card for the maroon Weekly band. */
+/** Smaller edition card for the Weekly band. */
 export function WeeklyCard({ post }: { post: Post }) {
   const edition = /edition\s+(\d+)/i.exec(post.title)?.[1];
   return (
-    <article className="story relative flex flex-col justify-between rounded-xl border border-white/15 bg-white/[0.07] p-6 transition-colors hover:bg-white/[0.12]">
-      <div>
-        {edition && <p className="font-display text-6xl font-semibold leading-none text-white/25 tabular-nums">#{edition}</p>}
-        <h3 className="story-title mt-4 font-display text-xl font-semibold leading-snug text-white">
+    <article className="story relative flex items-center gap-5 rounded-2xl border border-white/10 bg-white/[0.05] p-5 backdrop-blur-sm transition-colors hover:border-[#e6c08a]/50 hover:bg-white/[0.09]">
+      {edition && <span aria-hidden className="numeral w-20 shrink-0 text-center text-[3.2rem]">{edition}</span>}
+      <div className="min-w-0">
+        <h3 className="story-title font-display text-lg font-semibold leading-snug text-white">
           <Link href={`/${post.slug}/`} className="after:absolute after:inset-0">
-            {post.title.replace(/^EtherWorld Weekly\s*-\s*/i, "")}
+            {post.title.replace(/^EtherWorld Weekly\s*-\s*/i, "Edition ")}
           </Link>
         </h3>
-        <p className="clamp-3 mt-2 text-sm leading-relaxed text-white/75">{post.custom_excerpt ?? post.excerpt}</p>
+        <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-white/60">
+          <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>
+        </p>
       </div>
-      <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-white/70">
-        <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>
-      </p>
     </article>
   );
 }

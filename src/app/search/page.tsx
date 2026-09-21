@@ -12,8 +12,8 @@ export default async function SearchPage({ searchParams }: Props) {
   const posts = q ? await searchPosts(q, 24) : [];
 
   return (
-    <div className="page-container py-12 md:py-16">
-      <header className="mb-12 max-w-3xl border-b border-ink pb-8">
+    <div className="glow-top page-container py-14 md:py-20">
+      <header className="mb-12 max-w-3xl border-b border-line pb-8">
         <p className="kicker">Search</p>
         <form action="/search/" role="search" className="mt-3 flex items-center gap-3">
           <input

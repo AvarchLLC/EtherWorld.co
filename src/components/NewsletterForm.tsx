@@ -55,7 +55,7 @@ export function NewsletterForm({ tone = "band", className = "" }: { tone?: "band
         <button
           type="submit"
           disabled={state.status === "loading"}
-          className={`btn h-12 px-6 text-base disabled:opacity-60 ${band ? "bg-white text-accent hover:bg-white/90" : "btn-primary"}`}
+          className={`btn h-12 px-6 text-base disabled:opacity-60 ${band ? "btn-gold" : "btn-primary"}`}
         >
           {state.status === "loading" ? "Subscribing…" : "Subscribe"}
         </button>

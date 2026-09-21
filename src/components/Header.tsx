@@ -6,10 +6,6 @@ import { MobileNav } from "./MobileNav";
 import { SearchDialog } from "./SearchDialog";
 import { SmartLink } from "./SmartLink";
 import { ThemeToggle } from "./ThemeToggle";
-import Link from "next/link";
-
-const today = () =>
-  new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" }).format(new Date());
 
 function Chevron() {
   return (
@@ -25,7 +21,7 @@ function Dropdown({ group, align = "left" }: { group: NavGroup; align?: "left" |
   const href = group.url ?? group.children[0]?.url ?? "/";
   return (
     <div className="group relative">
-      <SmartLink href={href} className="flex items-center gap-1 rounded-full px-3 py-2 text-[0.92rem] font-semibold text-ink-2 transition-colors hover:text-accent-text">
+      <SmartLink href={href} className="flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.93rem] font-semibold text-ink-2 transition-colors hover:bg-surface hover:text-accent-text">
         {group.label}
         <Chevron />
       </SmartLink>
@@ -34,10 +30,10 @@ function Dropdown({ group, align = "left" }: { group: NavGroup; align?: "left" |
           align === "right" ? "right-0" : "left-0"
         }`}
       >
-        <ul className={`grid gap-x-2 rounded-xl border border-line bg-paper p-2 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.25)] ${wide ? "w-[26rem] grid-cols-2" : "w-56"}`}>
+        <ul className={`grid gap-x-2 rounded-2xl border border-line bg-surface p-2 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.55)] ring-1 ring-hi/10 ${wide ? "w-[26rem] grid-cols-2" : "w-56"}`}>
           {group.children.map((c) => (
             <li key={c.url + c.label}>
-              <SmartLink href={c.url} className="block rounded-lg px-3 py-2 text-[0.92rem] text-ink-2 transition-colors hover:bg-accent-soft hover:text-accent-text">
+              <SmartLink href={c.url} className="block rounded-lg px-3 py-2 text-[0.92rem] text-ink-2 transition-colors hover:bg-surface-2 hover:text-accent-text">
                 {c.label}
               </SmartLink>
             </li>
@@ -59,20 +55,8 @@ export async function Header() {
 
   return (
     <>
-      <div className="hidden border-b border-line bg-surface/60 md:block">
-        <div className="page-container flex h-9 items-center justify-between text-xs text-muted">
-          <span>{today()}</span>
-          <span className="hidden lg:inline">Independent Ethereum media since 2017</span>
-          <span className="flex items-center gap-4 font-semibold">
-            <Link href="/tag/weekly/" className="hover:text-accent-text">EtherWorld Weekly</Link>
-            <Link href="/tag/acd/" className="hover:text-accent-text">All Core Devs</Link>
-            <a href="https://eipsinsight.com" target="_blank" rel="noopener noreferrer" className="hover:text-accent-text">EIPsInsight ↗</a>
-          </span>
-        </div>
-      </div>
-
-      <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md supports-[backdrop-filter]:bg-paper/75">
-        <div className="page-container flex h-16 items-center gap-5">
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/80 backdrop-blur-xl supports-[backdrop-filter]:bg-paper/70">
+        <div className="page-container flex h-[4.25rem] items-center gap-6">
           <Logo />
 
           <nav aria-label="Primary" className="ml-2 hidden items-center lg:flex">

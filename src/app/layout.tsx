@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
+import { Fraunces, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import Script from "next/script";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { Ticker } from "@/components/Ticker";
 import { GHOST_URL, MEMBERS_UI, PORTAL_SRC, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-// Same pairing the Ghost "Crimson" theme used: a serif display/reading face + a clean sans for UI.
+// Display: Fraunces (expressive, high-contrast serif). Reading: Source Serif 4. UI: Source Sans 3.
+const display = Fraunces({ subsets: ["latin", "latin-ext"], variable: "--nf-display", display: "swap", axes: ["opsz", "SOFT"] });
 const serif = Source_Serif_4({
   subsets: ["latin", "latin-ext"],
   variable: "--nf-serif",
@@ -29,8 +31,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf8f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#150f11" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f2ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0a09" },
   ],
 };
 
@@ -39,7 +41,7 @@ const themeInit = `try{var t=localStorage.getItem('ew-theme');if(t==='light'||t=
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${ui.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${serif.variable} ${ui.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
@@ -51,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Header />
+        <Ticker />
         <main id="main" className="flex-1">
           {children}
         </main>

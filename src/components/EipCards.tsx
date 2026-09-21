@@ -20,7 +20,7 @@ export function EipCard({ eip }: { eip: EipMeta }) {
       href={eipInsightUrl(eip)}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col rounded-xl border border-line bg-paper p-5 font-sans transition-all hover:-translate-y-0.5 hover:border-accent-text hover:shadow-lg"
+      className="surface-card group flex flex-col p-5 font-sans"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="font-mono text-[0.95rem] font-bold tracking-tight text-accent-text">{eipLabel(eip)}</span>
@@ -48,7 +48,7 @@ export function EipPanel({ eips }: { eips: EipMeta[] }) {
   if (eips.length === 0) return null;
   return (
     <section aria-labelledby="eip-panel" className="mx-auto mt-14 max-w-[52rem]">
-      <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-ink pb-2">
+      <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-line pb-3">
         <h2 id="eip-panel" className="font-display text-xl font-semibold text-ink">
           Standards in this story
         </h2>

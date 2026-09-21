@@ -47,12 +47,13 @@ export async function TagListing({ slug, page }: { slug: string; page: number })
   if (page > pagination.pages && page > 1) notFound();
 
   return (
-    <div className="page-container py-12 md:py-16">
-      <header className="mb-12 max-w-3xl border-b border-ink pb-8">
-        <p className="kicker">Topic</p>
-        <h1 className="mt-2 font-display text-5xl font-semibold tracking-[-0.025em] text-ink md:text-6xl">{tag.name}</h1>
+    <div className="glow-top page-container py-14 md:py-20">
+      <header className="mb-14 max-w-3xl">
+        <p className="kicker-pill">Topic</p>
+        <h1 className="mt-5 font-display text-5xl font-semibold leading-none tracking-[-0.035em] text-ink md:text-7xl">{tag.name}</h1>
         {tag.description && <p className="mt-4 text-lg leading-relaxed text-ink-2">{tag.description}</p>}
-        <p className="mt-4 text-sm font-semibold text-muted">{compactNumber(pagination.total)} stories</p>
+        <p className="mt-5 text-sm font-semibold text-muted">{compactNumber(pagination.total)} stories</p>
+        <div className="rule-gold mt-8" />
       </header>
       <Grid posts={posts} />
       <Pagination basePath={`/tag/${tag.slug}`} pagination={pagination} />
@@ -81,12 +82,12 @@ export async function AuthorListing({ slug, page }: { slug: string; page: number
   if (page > pagination.pages && page > 1) notFound();
 
   return (
-    <div className="page-container py-12 md:py-16">
-      <header className="mb-12 flex max-w-3xl flex-col gap-6 border-b border-ink pb-8 sm:flex-row sm:items-center">
+    <div className="glow-top page-container py-14 md:py-20">
+      <header className="mb-14 flex max-w-3xl flex-col gap-6 border-b border-line pb-8 sm:flex-row sm:items-center">
         <Avatar src={author.profile_image} name={author.name} size={104} />
         <div>
-          <p className="kicker">Author</p>
-          <h1 className="mt-1 font-display text-4xl font-semibold tracking-[-0.02em] text-ink md:text-5xl">{author.name}</h1>
+          <p className="kicker-pill">Author</p>
+          <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] text-ink md:text-6xl">{author.name}</h1>
           {author.bio && <p className="mt-3 whitespace-pre-line text-[1.05rem] leading-relaxed text-ink-2">{author.bio}</p>}
           <p className="mt-3 flex flex-wrap gap-x-4 text-sm font-semibold text-muted">
             <span>{compactNumber(pagination.total)} stories</span>
