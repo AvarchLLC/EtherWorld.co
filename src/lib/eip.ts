@@ -1,36 +1,17 @@
 import "server-only";
+import { eipKey, type EipKind, type EipMeta, type EipRef } from "./eip-shared";
+
+export * from "./eip-shared";
 
 /**
  * Ethereum-native layer: resolve EIP/ERC metadata from the canonical GitHub repositories
- * (ethereum/EIPs, ethereum/ERCs) and deep-link into EIPsInsight.
+ * (ethereum/EIPs, ethereum/ERCs).
  */
-
-export type EipKind = "eip" | "erc";
-
-export type EipRef = { kind: EipKind; number: number };
-
-export type EipMeta = EipRef & {
-  title: string;
-  description: string | null;
-  status: string;
-  type: string | null;
-  category: string | null;
-  created: string | null;
-  requires: number[];
-};
 
 const REPOS: Record<EipKind, { repo: string; dir: string; file: string }> = {
   eip: { repo: "ethereum/EIPs", dir: "EIPS", file: "eip" },
   erc: { repo: "ethereum/ERCs", dir: "ERCS", file: "erc" },
 };
-
-export const eipKey = (ref: EipRef) => `${ref.kind}-${ref.number}`;
-
-export function eipInsightUrl({ kind, number }: EipRef): string {
-  return `https://eipsinsight.com/${kind === "erc" ? "ercs" : "eips"}/${number}`;
-}
-
-export const eipLabel = ({ kind, number }: EipRef) => `${kind.toUpperCase()}-${number}`;
 
 async function fetchFrontMatter(kind: EipKind, number: number): Promise<Record<string, string> | null> {
   const { repo, dir, file } = REPOS[kind];

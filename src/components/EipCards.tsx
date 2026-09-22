@@ -1,18 +1,7 @@
-import { eipInsightUrl, eipLabel, type EipMeta } from "@/lib/eip";
-
-// Status → hue. Chips mix the hue with the ink colour so they stay legible in both themes.
-const STATUS_HUE: Record<string, string> = {
-  final: "#1f8a4c",
-  living: "#7c4dbd",
-  "last call": "#b7791f",
-  review: "#b7791f",
-  draft: "#3d6fd6",
-  stagnant: "#7a6d70",
-  withdrawn: "#7a6d70",
-};
+import { eipInsightUrl, eipLabel, statusHue, type EipMeta } from "@/lib/eip-shared";
 
 export function EipCard({ eip }: { eip: EipMeta }) {
-  const hue = STATUS_HUE[eip.status.toLowerCase()] ?? "#7a6d70";
+  const hue = statusHue(eip.status);
   const year = eip.created?.slice(0, 4);
 
   return (
