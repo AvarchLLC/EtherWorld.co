@@ -3,6 +3,7 @@ import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { JsonLd } from "@/components/JsonLd";
 import { SectionHeader } from "@/components/SectionHeader";
 import { TodayStrip } from "@/components/TodayStrip";
+import { VideoShelf } from "@/components/VideoShelf";
 import { FeatureCard, RankRow, StoryCard, StoryRow, WeeklyCard } from "@/components/Stories";
 import { compactNumber, formatDate, formatDateLong, readingLabel } from "@/lib/format";
 import { UPGRADES } from "@/lib/upgrades";
@@ -219,6 +220,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <VideoShelf />
 
       {/* ─────────────── Topics */}
       <section className="page-container mt-24 md:mt-32">
