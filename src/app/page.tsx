@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { JsonLd } from "@/components/JsonLd";
 import { SectionHeader } from "@/components/SectionHeader";
+import { TodayStrip } from "@/components/TodayStrip";
 import { FeatureCard, RankRow, StoryCard, StoryRow, WeeklyCard } from "@/components/Stories";
 import { compactNumber, formatDate, formatDateLong, readingLabel } from "@/lib/format";
 import { UPGRADES } from "@/lib/upgrades";
@@ -69,6 +70,7 @@ export default async function HomePage() {
       <h1 className="sr-only">EtherWorld — independent Ethereum news, protocol development and research</h1>
 
       <HeroCarousel slides={hero.map(toSlide)} />
+      <TodayStrip />
 
       {/* ─────────────── Editor's picks */}
       {picks.posts.length > 0 && (
