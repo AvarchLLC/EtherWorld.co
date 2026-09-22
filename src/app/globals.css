@@ -835,3 +835,38 @@ iframe[title="portal-trigger"] {
     max-width: 100%;
   }
 }
+
+/* ── Weekly editions: number the top-level sections (h2/h3 — the ones that also feed the section nav) */
+.weekly-prose {
+  counter-reset: weekly-section;
+}
+.weekly-prose > h2,
+.weekly-prose > h3,
+.weekly-prose > div:not([class]) > h2,
+.weekly-prose > div:not([class]) > h3 {
+  counter-increment: weekly-section;
+  padding-top: 2.2em;
+  border-top: 1px solid var(--line);
+}
+.weekly-prose > h2:first-child,
+.weekly-prose > h3:first-child,
+.weekly-prose > div:not([class]) > h2:first-child,
+.weekly-prose > div:not([class]) > h3:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.weekly-prose > h2::before,
+.weekly-prose > h3::before,
+.weekly-prose > div:not([class]) > h2::before,
+.weekly-prose > div:not([class]) > h3::before {
+  counter-content: counter(weekly-section, decimal-leading-zero);
+  content: "Section " counter(weekly-section, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.4em;
+  font-family: var(--ff-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}

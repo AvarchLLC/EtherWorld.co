@@ -56,9 +56,25 @@ function rewriteAnchor(tag: string): string {
  *  - collect h2/h3 headings for a table of contents
  *  - collect EIP references for the "referenced EIPs" panel
  */
-export function processArticleHtml(rawHtml: string): ProcessedContent {
+export type ProcessOptions = {
+  /**
+   * Weekly editions open with a manually-written "Direct Links" jump-list (an h2/h3 + the <ul> right after it).
+   * It duplicates the sidebar section nav we render for Weekly posts, so it can be stripped there.
+   */
+  stripHeadingId?: string;
+};
+
+export function processArticleHtml(rawHtml: string, options: ProcessOptions = {}): ProcessedContent {
   // Editors sometimes force-justify the whole body; in a narrow reading column that creates ugly rivers.
-  const html = rawHtml.replace(/\sstyle="\s*text-align:\s*justify;?\s*"/gi, "");
+  let html = rawHtml.replace(/\sstyle="\s*text-align:\s*justify;?\s*"/gi, "");
+
+  if (options.stripHeadingId) {
+    const re = new RegExp(
+      `<h[23][^>]*\\sid="${options.stripHeadingId}"[^>]*>[\\s\\S]*?</h[23]>\\s*(?:<(ul|ol)[^>]*>[\\s\\S]*?</\\1>)?`,
+      "i",
+    );
+    html = html.replace(re, "");
+  }
   const headings: Heading[] = [];
   const eips: EipRef[] = [];
   const collected = new Set<string>();

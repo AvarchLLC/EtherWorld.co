@@ -1,40 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useActiveHeading } from "@/lib/useActiveHeading";
 import type { Heading } from "@/lib/content";
 
 /** Sticky "In this article" list that highlights the section currently being read. */
 export function TocSidebar({ headings }: { headings: Heading[] }) {
-  const [active, setActive] = useState<string | null>(headings[0]?.id ?? null);
-
-  useEffect(() => {
-    const els = headings.map((h) => document.getElementById(h.id)).filter((e): e is HTMLElement => !!e);
-    if (els.length === 0) return;
-
-    // Current section = the last heading that has scrolled past the sticky header. Deterministic, so a TOC click
-    // (which scrolls the heading to just under the header) always lands on that same entry.
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      let current = els[0].id;
-      for (const el of els) {
-        if (el.getBoundingClientRect().top <= 140) current = el.id;
-        else break;
-      }
-      setActive(current);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [headings]);
+  const active = useActiveHeading(headings);
 
   return (
     <nav aria-label="In this article">

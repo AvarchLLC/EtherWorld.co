@@ -15,9 +15,12 @@ import { SponsorCard } from "@/components/SponsorCard";
 import { StoryCard } from "@/components/Stories";
 import { Toc } from "@/components/Toc";
 import { TocSidebar } from "@/components/TocSidebar";
+import { WeeklyMasthead } from "@/components/WeeklyMasthead";
+import { WeeklySectionNav } from "@/components/WeeklySectionNav";
+import { WeeklySectionPills } from "@/components/WeeklySectionPills";
 import { processArticleHtml } from "@/lib/content";
 import { getEipMetas } from "@/lib/eip";
-import { formatDate, formatDateLong, readingLabel } from "@/lib/format";
+import { formatDate, formatDateLong, parseWeeklyEdition, readingLabel } from "@/lib/format";
 import { getPageBySlug, getPostBySlug, getPosts, getRelatedPosts, getSettings, kickerTag, publicTags } from "@/lib/ghost";
 import { SPONSORS } from "@/lib/sponsors";
 import { absoluteUrl, COMMENTS_SRC, GHOST_URL, MEMBERS_UI, SITE_NAME } from "@/lib/site";
@@ -107,9 +110,11 @@ function StaticPage({ page }: { page: Post }) {
 /* ---------------------------------------------------------------- articles */
 
 async function Article({ post }: { post: Post }) {
-  const { html, headings, eips } = processArticleHtml(post.html ?? "");
   const tags = publicTags(post);
   const isWeekly = tags.some((t) => t.slug === "weekly");
+  const edition = isWeekly ? parseWeeklyEdition(post.title) : null;
+  // Weekly editions open with a hand-written "Direct Links" jump-list that duplicates the section nav below.
+  const { html, headings, eips } = processArticleHtml(post.html ?? "", { stripHeadingId: isWeekly ? "direct-links" : undefined });
   const url = absoluteUrl(`/${post.slug}/`);
   // Members-only posts: the cached page carries only Ghost's free preview; members get the rest via /api/member-content.
   const gated = post.visibility !== "public";
@@ -121,7 +126,7 @@ async function Article({ post }: { post: Post }) {
     getPosts({ limit: 5, filter: `tag:hash-trending+id:-${post.id}` }),
   ]);
   const popular = popularRes.posts.slice(0, 4);
-  const sidebarToc = !gated && headings.length >= 3;
+  const showSectionNav = !gated && headings.length >= (edition ? 2 : 3);
   const showComments = MEMBERS_UI && settings.comments_enabled !== "off" && !!process.env.GHOST_CONTENT_API_KEY;
 
   return (
@@ -149,53 +154,71 @@ async function Article({ post }: { post: Post }) {
 
       <article className="article-shell">
         {/* Headline block */}
-        <header className="glow-top page-container pt-12 md:pt-20">
-          <div className="mx-auto max-w-3xl text-center">
-            {tags.length > 0 && (
-              <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-                {tags.slice(0, 3).map((t) => (
-                  <Link key={t.id} href={`/tag/${t.slug}/`} className="kicker-pill">
-                    {t.name}
-                  </Link>
-                ))}
-              </p>
-            )}
-            <h1 className="mt-4 font-display text-[2.4rem] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-5xl md:text-[4rem]">
-              {post.title}
-            </h1>
-            {post.custom_excerpt && (
-              <p className="mx-auto mt-6 max-w-2xl font-display text-[1.3rem] leading-relaxed text-ink-2 text-pretty md:text-2xl">{post.custom_excerpt}</p>
-            )}
-
-            <div className="mx-auto mt-9 flex max-w-xl flex-wrap items-center justify-center gap-x-5 gap-y-3 border-y border-line py-4 text-sm text-muted">
-              <div className="flex items-center gap-3">
-                <span className="flex -space-x-2">
-                  {post.authors?.map((a) => (
-                    <Avatar key={a.id} src={a.profile_image} name={a.name} size={36} className="ring-2 ring-paper" />
+        {edition ? (
+          <WeeklyMasthead
+            edition={edition.number}
+            title={edition.cleanTitle}
+            excerpt={post.custom_excerpt ?? post.excerpt}
+            authors={post.authors}
+            publishedAt={post.published_at}
+            readingTime={post.reading_time}
+            url={url}
+          />
+        ) : (
+          <header className="glow-top page-container pt-12 md:pt-20">
+            <div className="mx-auto max-w-3xl text-center">
+              {tags.length > 0 && (
+                <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                  {tags.slice(0, 3).map((t) => (
+                    <Link key={t.id} href={`/tag/${t.slug}/`} className="kicker-pill">
+                      {t.name}
+                    </Link>
                   ))}
-                </span>
-                <span className="text-left">
-                  <span className="block font-semibold text-ink">
-                    {post.authors?.map((a, i) => (
-                      <span key={a.id}>
-                        {i > 0 && ", "}
-                        <Link href={`/author/${a.slug}/`} className="hover:text-accent-text">
-                          {a.name}
-                        </Link>
-                      </span>
+                </p>
+              )}
+              <h1 className="mt-4 font-display text-[2.4rem] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-5xl md:text-[4rem]">
+                {post.title}
+              </h1>
+              {post.custom_excerpt && (
+                <p className="mx-auto mt-6 max-w-2xl font-display text-[1.3rem] leading-relaxed text-ink-2 text-pretty md:text-2xl">{post.custom_excerpt}</p>
+              )}
+
+              <div className="mx-auto mt-9 flex max-w-xl flex-wrap items-center justify-center gap-x-5 gap-y-3 border-y border-line py-4 text-sm text-muted">
+                <div className="flex items-center gap-3">
+                  <span className="flex -space-x-2">
+                    {post.authors?.map((a) => (
+                      <Avatar key={a.id} src={a.profile_image} name={a.name} size={36} className="ring-2 ring-paper" />
                     ))}
                   </span>
-                  <span>
-                    <time dateTime={post.published_at}>{formatDateLong(post.published_at)}</time> · {readingLabel(post.reading_time)}
+                  <span className="text-left">
+                    <span className="block font-semibold text-ink">
+                      {post.authors?.map((a, i) => (
+                        <span key={a.id}>
+                          {i > 0 && ", "}
+                          <Link href={`/author/${a.slug}/`} className="hover:text-accent-text">
+                            {a.name}
+                          </Link>
+                        </span>
+                      ))}
+                    </span>
+                    <span>
+                      <time dateTime={post.published_at}>{formatDateLong(post.published_at)}</time> · {readingLabel(post.reading_time)}
+                    </span>
                   </span>
-                </span>
+                </div>
+              </div>
+              <div className="mt-6 xl:hidden">
+                <ShareBar url={url} title={post.title} variant="inline" />
               </div>
             </div>
-            <div className="mt-6 xl:hidden">
-              <ShareBar url={url} title={post.title} variant="inline" />
-            </div>
+          </header>
+        )}
+
+        {edition && showSectionNav && (
+          <div className="page-container mt-8">
+            <WeeklySectionPills headings={headings} />
           </div>
-        </header>
+        )}
 
         {/* Hero image */}
         {post.feature_image && (
@@ -230,7 +253,7 @@ async function Article({ post }: { post: Post }) {
               {gated ? (
                 <GatedContent slug={post.slug} previewHtml={html} paid={post.visibility !== "members"} />
               ) : (
-                <div id="article-body" className="prose-ew" dangerouslySetInnerHTML={{ __html: html }} />
+                <div id="article-body" className={`prose-ew ${edition ? "weekly-prose" : ""}`} dangerouslySetInnerHTML={{ __html: html }} />
               )}
 
               <EipPanel eips={eipMetas} />
@@ -269,9 +292,9 @@ async function Article({ post }: { post: Post }) {
 
             <aside aria-label="Article extras" className="mt-16 xl:mt-0">
               <div className="space-y-8 xl:sticky xl:top-28 xl:max-h-[calc(100vh-8rem)] xl:overflow-y-auto xl:pb-2 xl:pr-1 xl:[scrollbar-width:thin]">
-                {sidebarToc && (
+                {showSectionNav && (
                   <div className="hidden xl:block">
-                    <TocSidebar headings={headings} />
+                    {edition ? <WeeklySectionNav headings={headings} /> : <TocSidebar headings={headings} />}
                   </div>
                 )}
                 <SponsorCard items={SPONSORS} />

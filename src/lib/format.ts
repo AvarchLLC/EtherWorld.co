@@ -14,3 +14,10 @@ export function readingLabel(minutes: number): string {
 export function compactNumber(n: number): string {
   return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 }
+
+/** "EtherWorld Weekly - Edition 382" -> { number: "382", cleanTitle: "This week in Ethereum" }. Null for non-Weekly titles. */
+export function parseWeeklyEdition(title: string): { number: string; cleanTitle: string } | null {
+  const m = /edition\s+(\d+)/i.exec(title);
+  if (!m) return null;
+  return { number: m[1], cleanTitle: title.replace(/^EtherWorld Weekly\s*-\s*/i, "").trim() };
+}
