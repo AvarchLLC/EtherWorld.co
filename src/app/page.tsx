@@ -4,18 +4,12 @@ import { JsonLd } from "@/components/JsonLd";
 import { SectionHeader } from "@/components/SectionHeader";
 import { FeatureCard, RankRow, StoryCard, StoryRow, WeeklyCard } from "@/components/Stories";
 import { compactNumber, formatDate, formatDateLong, readingLabel } from "@/lib/format";
+import { UPGRADES } from "@/lib/upgrades";
 import { getPosts, getTag, getTags, kickerTag } from "@/lib/ghost";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import type { Post, Tag } from "@/lib/types";
 
 export const revalidate = 300;
-
-const UPGRADES = [
-  { slug: "hegota", name: "Hegotá" },
-  { slug: "glamsterdam", name: "Glamsterdam" },
-  { slug: "fusaka", name: "Fusaka" },
-  { slug: "pectra", name: "Pectra" },
-] as const;
 
 const notIn = (posts: Post[]) => (posts.length ? `+id:-[${posts.map((p) => p.id).join(",")}]` : "");
 
@@ -135,7 +129,7 @@ export default async function HomePage() {
               const tag = tagBySlug.get(u.slug);
               const newest = upgradeLatest[i]?.posts[0];
               return (
-                <Link key={u.slug} href={`/tag/${u.slug}/`} className="surface-card group relative flex min-h-[15rem] flex-col overflow-hidden p-6">
+                <Link key={u.slug} href={`/upgrade/${u.slug}/`} className="surface-card group relative flex min-h-[15rem] flex-col overflow-hidden p-6">
                   {tag?.count && (
                     <span aria-hidden className="numeral pointer-events-none absolute -right-2 -top-3 text-[7rem] opacity-30 transition-opacity group-hover:opacity-60">
                       {tag.count.posts}

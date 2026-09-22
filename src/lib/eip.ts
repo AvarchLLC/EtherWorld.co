@@ -86,3 +86,22 @@ export async function getEipMetas(refs: EipRef[]): Promise<EipMeta[]> {
   const metas = await Promise.all(refs.map(getEipMeta));
   return metas.filter((m): m is EipMeta => m !== null);
 }
+
+const EIP_MENTION_RE = /\b(EIP|ERC)[-‑–\s]?(\d{1,5})\b/g;
+
+/** Every distinct EIP/ERC number mentioned anywhere in `html` (order of first mention). Used to build an
+ * upgrade's "EIPs in EtherWorld's coverage" list from the articles tagged with that upgrade. */
+export function scanEipMentions(html: string): EipRef[] {
+  const out: EipRef[] = [];
+  const seen = new Set<string>();
+  for (const m of html.matchAll(EIP_MENTION_RE)) {
+    const ref: EipRef = { kind: m[1] === "ERC" ? "erc" : "eip", number: Number.parseInt(m[2], 10) };
+    if (ref.number === 0) continue;
+    const key = eipKey(ref);
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(ref);
+    }
+  }
+  return out;
+}

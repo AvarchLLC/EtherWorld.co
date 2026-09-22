@@ -44,15 +44,29 @@ export function EipCard({ eip }: { eip: EipMeta }) {
   );
 }
 
-export function EipPanel({ eips }: { eips: EipMeta[] }) {
+type EipPanelProps = {
+  eips: EipMeta[];
+  id?: string;
+  heading?: string;
+  caption?: string;
+  className?: string;
+};
+
+export function EipPanel({
+  eips,
+  id = "eip-panel",
+  heading = "Standards in this story",
+  caption = "Live from ethereum/EIPs · linked to EIPsInsight",
+  className = "mx-auto mt-14 max-w-[52rem]",
+}: EipPanelProps) {
   if (eips.length === 0) return null;
   return (
-    <section aria-labelledby="eip-panel" className="mx-auto mt-14 max-w-[52rem]">
+    <section aria-labelledby={id} className={className}>
       <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-line pb-3">
-        <h2 id="eip-panel" className="font-display text-xl font-semibold text-ink">
-          Standards in this story
+        <h2 id={id} className="font-display text-xl font-semibold text-ink">
+          {heading}
         </h2>
-        <span className="text-xs text-muted">Live from ethereum/EIPs · linked to EIPsInsight</span>
+        <span className="text-xs text-muted">{caption}</span>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {eips.map((e) => (
