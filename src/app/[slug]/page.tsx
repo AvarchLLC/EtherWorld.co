@@ -7,9 +7,12 @@ import { AuthorCard } from "@/components/AuthorCard";
 import { Comments } from "@/components/Comments";
 import { Cover } from "@/components/Cover";
 import { EipPanel } from "@/components/EipCards";
+import { EipHoverLayer } from "@/components/EipHoverLayer";
 import { GatedContent } from "@/components/GatedContent";
 import { JsonLd } from "@/components/JsonLd";
 import { ReadingProgress } from "@/components/ReadingProgress";
+import { ReadingStatus } from "@/components/ReadingStatus";
+import { ReadingTools } from "@/components/ReadingTools";
 import { ShareBar } from "@/components/ShareBar";
 import { SponsorCard } from "@/components/SponsorCard";
 import { StoryCard } from "@/components/Stories";
@@ -164,7 +167,13 @@ async function Article({ post }: { post: Post }) {
             readingTime={post.reading_time}
             url={url}
           />
-        ) : (
+        ) : null}
+        {edition && (
+          <div className="mt-4 flex justify-center xl:hidden">
+            <ReadingTools variant="inline" />
+          </div>
+        )}
+        {!edition && (
           <header className="glow-top page-container pt-12 md:pt-20">
             <div className="mx-auto max-w-3xl text-center">
               {tags.length > 0 && (
@@ -207,8 +216,9 @@ async function Article({ post }: { post: Post }) {
                   </span>
                 </div>
               </div>
-              <div className="mt-6 xl:hidden">
+              <div className="mt-6 flex flex-col items-center gap-3 xl:hidden">
                 <ShareBar url={url} title={post.title} variant="inline" />
+                <ReadingTools variant="inline" />
               </div>
             </div>
           </header>
@@ -238,13 +248,15 @@ async function Article({ post }: { post: Post }) {
         {/* Body: share rail | reading column | sticky sidebar (xl+); single column below */}
         <div className="page-container mt-12 md:mt-16">
           <div className="article-grid">
-            <div className="hidden xl:block">
-              <div className="sticky top-28">
+            <div className="article-rail hidden xl:block">
+              <div className="sticky top-28 flex flex-col items-center gap-8">
                 <ShareBar url={url} title={post.title} variant="rail" />
+                <div className="h-px w-6 bg-line" aria-hidden />
+                <ReadingTools variant="rail" />
               </div>
             </div>
 
-            <div className="min-w-0">
+            <div className="article-main min-w-0">
               {!gated && !isWeekly && post.reading_time >= 4 && headings.length >= 3 && (
                 <div className="xl:hidden">
                   <Toc headings={headings} />
@@ -255,6 +267,7 @@ async function Article({ post }: { post: Post }) {
               ) : (
                 <div id="article-body" className={`prose-ew ${edition ? "weekly-prose" : ""}`} dangerouslySetInnerHTML={{ __html: html }} />
               )}
+              {!gated && <EipHoverLayer eips={eipMetas} />}
 
               <EipPanel eips={eipMetas} />
 
@@ -290,10 +303,11 @@ async function Article({ post }: { post: Post }) {
               )}
             </div>
 
-            <aside aria-label="Article extras" className="mt-16 xl:mt-0">
+            <aside aria-label="Article extras" className="article-aside mt-16 xl:mt-0">
               <div className="space-y-8 xl:sticky xl:top-28 xl:max-h-[calc(100vh-8rem)] xl:overflow-y-auto xl:pb-2 xl:pr-1 xl:[scrollbar-width:thin]">
                 {showSectionNav && (
-                  <div className="hidden xl:block">
+                  <div className="hidden space-y-4 xl:block">
+                    <ReadingStatus targetId="article-body" headings={headings} readingTime={post.reading_time} />
                     {edition ? <WeeklySectionNav headings={headings} /> : <TocSidebar headings={headings} />}
                   </div>
                 )}

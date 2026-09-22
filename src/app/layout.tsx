@@ -37,7 +37,10 @@ export const viewport: Viewport = {
 };
 
 // Runs before first paint so a saved theme never flashes the wrong palette.
-const themeInit = `try{var t=localStorage.getItem('ew-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
+const themeInit = `try{
+var t=localStorage.getItem('ew-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;
+var s=localStorage.getItem('ew-text-size');if(['sm','md','lg','xl'].indexOf(s)>-1)document.documentElement.dataset.textSize=s;
+}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

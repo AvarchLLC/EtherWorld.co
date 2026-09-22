@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { computeReadingProgress } from "@/lib/readingProgress";
 
 /** Thin crimson bar showing how far through the article body you are. */
 export function ReadingProgress({ targetId }: { targetId: string }) {
@@ -13,10 +14,7 @@ export function ReadingProgress({ targetId }: { targetId: string }) {
 
     const update = () => {
       frame = 0;
-      const rect = target.getBoundingClientRect();
-      const total = rect.height - window.innerHeight * 0.6;
-      const done = Math.min(1, Math.max(0, -rect.top / Math.max(total, 1)));
-      if (bar.current) bar.current.style.transform = `scaleX(${done})`;
+      if (bar.current) bar.current.style.transform = `scaleX(${computeReadingProgress(target)})`;
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);

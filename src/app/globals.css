@@ -492,8 +492,9 @@
 
 /* ---------------------------------------------------------- article prose */
 .prose-ew {
+  --prose-scale: 1;
   font-family: var(--ff-serif);
-  font-size: 1.1875rem;
+  font-size: calc(1.1875rem * var(--prose-scale));
   line-height: 1.75;
   color: var(--ink);
   max-width: var(--container-reading);
@@ -503,7 +504,7 @@
 }
 @media (min-width: 768px) {
   .prose-ew {
-    font-size: 1.25rem;
+    font-size: calc(1.25rem * var(--prose-scale));
   }
 }
 /* Editors often wrap the whole body in a bare <div>, so space children of that wrapper too (zero specificity). */
@@ -836,6 +837,31 @@ iframe[title="portal-trigger"] {
   }
 }
 
+/* Focus mode: hide the sidebar, reading column keeps its usual measure. The rail stays put — it's what holds
+   the Focus button itself, so hiding it too would strand the reader with no way to turn focus mode back off.
+   Session-only (never persisted — see ReadingTools.tsx) so it can't silently hide the sidebar on the next
+   article the reader opens. */
+[data-focus="true"] .article-aside {
+  display: none;
+}
+@media (min-width: 1280px) {
+  [data-focus="true"] .article-grid {
+    grid-template-columns: 3rem minmax(0, 44rem);
+  }
+}
+
+/* ── reading text size (persisted). A no-op at the default step, so nothing needs `var()` when unset. */
+[data-text-size="sm"] .prose-ew {
+  --prose-scale: 0.92;
+}
+[data-text-size="lg"] .prose-ew {
+  --prose-scale: 1.12;
+}
+[data-text-size="xl"] .prose-ew {
+  --prose-scale: 1.25;
+}
+
+
 /* ── Weekly editions: number the top-level sections (h2/h3 — the ones that also feed the section nav) */
 .weekly-prose {
   counter-reset: weekly-section;
@@ -869,4 +895,111 @@ iframe[title="portal-trigger"] {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-text);
+}
+
+/* ── inline EIP hover card (EipHoverLayer.tsx) */
+.eip-hovercard {
+  position: fixed;
+  z-index: 45;
+  width: 19rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.9rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.35), 0 0 0 1px color-mix(in srgb, var(--hi) 25%, transparent);
+  font-family: var(--ff-ui);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  pointer-events: none;
+}
+.eip-hovercard[data-show="true"] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eip-hovercard {
+    transition: opacity 0.08s linear;
+    transform: none;
+  }
+}
+.eip-hovercard .ehc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.eip-hovercard .ehc-label {
+  font-family: var(--ff-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.eip-hovercard .ehc-status {
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.eip-hovercard .ehc-title {
+  margin-top: 0.4rem;
+  font-family: var(--ff-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.eip-hovercard .ehc-desc {
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.eip-hovercard .ehc-cta {
+  margin-top: 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+/* ── editorial blocks Ghost's editor already produces, restyled to match the crimson/bronze system */
+
+/* "Large quote" toolbar option → a proper display pull-quote with a decorative bronze quotation mark. */
+.prose-ew .kg-blockquote-alt {
+  position: relative;
+  padding: 0.2em 0 0.2em 0;
+}
+.prose-ew .kg-blockquote-alt::before {
+  content: "“";
+  display: block;
+  font-family: var(--ff-display);
+  font-style: normal;
+  font-size: 3.5em;
+  line-height: 0.6;
+  color: color-mix(in srgb, var(--hi) 55%, transparent);
+  margin-bottom: 0.15em;
+}
+
+/* Callout card, "Accent" colour → a distinguished highlight box (key takeaways, editor's notes, corrections…). */
+.prose-ew .kg-callout-card-accent {
+  background: var(--accent-soft) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hi) 45%, transparent) !important;
+  border-radius: 0.75rem;
+  padding: 1.1rem 1.25rem !important;
+}
+.prose-ew .kg-callout-card-accent .kg-callout-emoji {
+  font-size: 1.3em !important;
+}
+.prose-ew .kg-callout-card-accent .kg-callout-text {
+  font-family: var(--ff-serif) !important;
+  font-size: 1.02em !important;
+  line-height: 1.55 !important;
+  color: var(--ink) !important;
 }
