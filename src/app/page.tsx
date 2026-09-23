@@ -2,12 +2,14 @@ import Link from "next/link";
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { JsonLd } from "@/components/JsonLd";
 import { SectionHeader } from "@/components/SectionHeader";
+import { StartHere } from "@/components/StartHere";
 import { TodayStrip } from "@/components/TodayStrip";
 import { VideoShelf } from "@/components/VideoShelf";
 import { FeatureCard, RankRow, StoryCard, StoryRow, WeeklyCard } from "@/components/Stories";
 import { compactNumber, formatDate, formatDateLong, readingLabel } from "@/lib/format";
+import { STARTER_READ_SLUGS } from "@/lib/starterReads";
 import { UPGRADES } from "@/lib/upgrades";
-import { getPosts, getTag, getTags, kickerTag } from "@/lib/ghost";
+import { getPosts, getStarterReads, getTag, getTags, kickerTag } from "@/lib/ghost";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import type { Post, Tag } from "@/lib/types";
 
@@ -37,7 +39,7 @@ export default async function HomePage() {
   const exclude = notIn(hero);
 
   // Stage 2 — everything else in parallel, each section skipping what the hero already shows.
-  const [picks, latest, trending, protocol, weekly, tech, ecosystem, tags, upgradeTags, upgradeLatest] = await Promise.all([
+  const [picks, latest, trending, protocol, weekly, tech, ecosystem, tags, upgradeTags, upgradeLatest, starterReads] = await Promise.all([
     getPosts({ limit: 4, filter: `featured:true${exclude}` }),
     getPosts({ limit: 5, filter: exclude.slice(1) }),
     getPosts({ limit: 5, filter: `tag:hash-trending${exclude}` }),
@@ -48,6 +50,7 @@ export default async function HomePage() {
     getTags(),
     Promise.all(UPGRADES.map((u) => getTag(u.slug))),
     Promise.all(UPGRADES.map((u) => getPosts({ limit: 1, filter: `tag:${u.slug}` }))),
+    getStarterReads(STARTER_READ_SLUGS),
   ]);
 
   const tagBySlug = new Map<string, Tag>(upgradeTags.flatMap((t) => (t ? [[t.slug, t] as const] : [])));
@@ -72,6 +75,7 @@ export default async function HomePage() {
 
       <HeroCarousel slides={hero.map(toSlide)} />
       <TodayStrip />
+      <StartHere posts={starterReads} />
 
       {/* ─────────────── Editor's picks */}
       {picks.posts.length > 0 && (

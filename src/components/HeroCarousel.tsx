@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { ViewTransition } from "react";
 import { Cover } from "./Cover";
 
 export type HeroSlide = {
@@ -108,7 +109,11 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
             <div className="hero-frame">
               {slides.map((s, i) => (
                 <div key={s.id} data-active={i === index} aria-hidden={i !== index} className="hero-img absolute inset-0">
-                  <Cover src={s.image} alt={i === index ? s.title : ""} priority={i === 0} sizes="(min-width:1024px) 58vw, 100vw" />
+                  {/* Shared with the same post's hero image on the article page (see [slug]/page.tsx) — when the
+                      destination is already prefetched, the browser morphs this thumbnail into that hero on click. */}
+                  <ViewTransition name={`post-${s.id}`}>
+                    <Cover src={s.image} alt={i === index ? s.title : ""} priority={i === 0} sizes="(min-width:1024px) 58vw, 100vw" />
+                  </ViewTransition>
                 </div>
               ))}
             </div>

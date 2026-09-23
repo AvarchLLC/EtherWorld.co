@@ -241,6 +241,17 @@ export function localizeUrl(url: string): string {
   }
 }
 
+/**
+ * The fixed "Start here" reading path (see starterReads.ts), in that exact order. Ghost's `slug:[...]`
+ * filter returns them in its own order, so they're re-sorted to match; a slug that's been unpublished or
+ * renamed is silently dropped rather than swapped for something else.
+ */
+export async function getStarterReads(slugs: readonly string[]): Promise<Post[]> {
+  const { posts } = await getPosts({ limit: slugs.length, filter: `slug:[${slugs.join(",")}]` });
+  const bySlug = new Map(posts.map((p) => [p.slug, p]));
+  return slugs.map((s) => bySlug.get(s)).filter((p): p is Post => !!p);
+}
+
 /* --------------------------------------------------------------- tag helpers */
 
 /** Tags too broad to make a useful kicker label. */

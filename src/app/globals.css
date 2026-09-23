@@ -1003,3 +1003,53 @@ iframe[title="portal-trigger"] {
   line-height: 1.55 !important;
   color: var(--ink) !important;
 }
+
+/* ── sticky article sidebar's internal scroll: keep the scroll, hide the chrome (Firefox + WebKit/Blink) */
+.sidebar-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* ── loading skeletons (Skeleton.tsx) */
+.skel {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--paper) 35%, transparent), transparent);
+  animation: skel-shimmer 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skel::after {
+    animation: none;
+    display: none;
+  }
+}
+@keyframes skel-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ── view transitions (React <ViewTransition>, used for the hero → article image morph) */
+::view-transition {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

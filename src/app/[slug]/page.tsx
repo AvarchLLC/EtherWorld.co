@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { cache, ViewTransition } from "react";
 import { Avatar } from "@/components/Avatar";
 import { AuthorCard } from "@/components/AuthorCard";
 import { Comments } from "@/components/Comments";
@@ -234,7 +234,11 @@ async function Article({ post }: { post: Post }) {
         {post.feature_image && (
           <figure className="page-container mt-10 md:mt-14">
             <div className="hero-frame mx-auto max-w-5xl">
-              <Cover src={post.feature_image} alt={post.feature_image_alt ?? post.title} priority sizes="(min-width:1024px) 64rem, 100vw" />
+              {/* Matches the name given to this post's thumbnail in HeroCarousel.tsx — the browser morphs one
+                  into the other when navigating from a still-prefetched hero slide. */}
+              <ViewTransition name={`post-${post.id}`}>
+                <Cover src={post.feature_image} alt={post.feature_image_alt ?? post.title} priority sizes="(min-width:1024px) 64rem, 100vw" />
+              </ViewTransition>
             </div>
             {post.feature_image_caption && (
               <figcaption
@@ -304,7 +308,7 @@ async function Article({ post }: { post: Post }) {
             </div>
 
             <aside aria-label="Article extras" className="article-aside mt-16 xl:mt-0">
-              <div className="space-y-8 xl:sticky xl:top-28 xl:max-h-[calc(100vh-8rem)] xl:overflow-y-auto xl:pb-2 xl:pr-1 xl:[scrollbar-width:thin]">
+              <div className="space-y-8 xl:sticky xl:top-28 xl:max-h-[calc(100vh-8rem)] xl:overflow-y-auto xl:pb-2 xl:pr-1 sidebar-scroll">
                 {showSectionNav && (
                   <div className="hidden space-y-4 xl:block">
                     <ReadingStatus targetId="article-body" headings={headings} readingTime={post.reading_time} />
