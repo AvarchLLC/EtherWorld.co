@@ -38,7 +38,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${name} — Ethereum Upgrade Tracker`,
     description,
     alternates: { canonical: `/upgrade/${slug}/` },
-    openGraph: { title: `${name} — Ethereum Upgrade Tracker`, description, url: absoluteUrl(`/upgrade/${slug}/`) },
+    // Explicit fallback: an `openGraph` block with no `images` key at all still suppresses inheriting the
+    // site-wide opengraph-image.tsx default, since this segment now owns its own `openGraph` object.
+    openGraph: {
+      title: `${name} — Ethereum Upgrade Tracker`,
+      description,
+      url: absoluteUrl(`/upgrade/${slug}/`),
+      images: [absoluteUrl("/opengraph-image")],
+    },
   };
 }
 

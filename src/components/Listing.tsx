@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
+import { EmptyState } from "@/components/EmptyState";
 import { Pagination } from "@/components/Pagination";
 import { StoryCard } from "@/components/Stories";
-import { getAuthor, getPosts, getTag } from "@/lib/ghost";
+import { getAuthor, getPosts, getTag, getTags } from "@/lib/ghost";
 import { compactNumber } from "@/lib/format";
 import { absoluteUrl, POSTS_PER_PAGE } from "@/lib/site";
 
@@ -36,7 +37,15 @@ export async function tagMetadata(slug: string, page: number): Promise<Metadata>
     title: `${tag.meta_title ?? tag.name}${pageSuffix(page)}`,
     description,
     alternates: { canonical: pagePath(`/tag/${tag.slug}`, page) },
-    openGraph: { title: tag.name, description, url: absoluteUrl(pagePath(`/tag/${tag.slug}`, page)), images: tag.feature_image ? [tag.feature_image] : undefined },
+    // Tags almost never have a feature_image — explicitly fall back to the branded card rather than leaving
+    // `images` undefined, which (once this segment sets its own `openGraph` block) suppresses the site-wide
+    // opengraph-image.tsx fallback Next would otherwise inherit.
+    openGraph: {
+      title: tag.name,
+      description,
+      url: absoluteUrl(pagePath(`/tag/${tag.slug}`, page)),
+      images: [tag.feature_image ?? absoluteUrl("/opengraph-image")],
+    },
   };
 }
 
@@ -55,8 +64,19 @@ export async function TagListing({ slug, page }: { slug: string; page: number })
         <p className="mt-5 text-sm font-semibold text-muted">{compactNumber(pagination.total)} stories</p>
         <div className="rule-gold mt-8" />
       </header>
-      <Grid posts={posts} />
-      <Pagination basePath={`/tag/${tag.slug}`} pagination={pagination} />
+      {posts.length === 0 ? (
+        <EmptyState
+          title="No stories here yet"
+          message={`We haven't published anything under ${tag.name} yet — check back soon, or see what's new elsewhere.`}
+          actions={[{ label: "Latest news", href: "/tag/news/", primary: true }, { label: "Back to home", href: "/" }]}
+          topics={(await getTags()).filter((t) => t.slug !== tag.slug).slice(0, 8)}
+        />
+      ) : (
+        <>
+          <Grid posts={posts} />
+          <Pagination basePath={`/tag/${tag.slug}`} pagination={pagination} />
+        </>
+      )}
     </div>
   );
 }
@@ -71,7 +91,14 @@ export async function authorMetadata(slug: string, page: number): Promise<Metada
     title: `${author.meta_title ?? author.name}${pageSuffix(page)}`,
     description,
     alternates: { canonical: pagePath(`/author/${author.slug}`, page) },
-    openGraph: { title: author.name, description, url: absoluteUrl(pagePath(`/author/${author.slug}`, page)), images: author.profile_image ? [author.profile_image] : undefined },
+    // Explicit fallback for the same reason as tagMetadata above — an undefined `images` here would silently
+    // drop the site-wide branded card instead of inheriting it.
+    openGraph: {
+      title: author.name,
+      description,
+      url: absoluteUrl(pagePath(`/author/${author.slug}`, page)),
+      images: [author.profile_image ?? absoluteUrl("/opengraph-image")],
+    },
   };
 }
 
@@ -80,6 +107,7 @@ export async function AuthorListing({ slug, page }: { slug: string; page: number
   if (!author) notFound();
   const { posts, pagination } = await getPosts({ limit: POSTS_PER_PAGE, page, filter: `author:${author.slug}` });
   if (page > pagination.pages && page > 1) notFound();
+  const topics = posts.length === 0 ? (await getTags()).slice(0, 8) : [];
 
   return (
     <div className="glow-top page-container py-14 md:py-20">
@@ -105,8 +133,19 @@ export async function AuthorListing({ slug, page }: { slug: string; page: number
           </p>
         </div>
       </header>
-      <Grid posts={posts} />
-      <Pagination basePath={`/author/${author.slug}`} pagination={pagination} />
+      {posts.length === 0 ? (
+        <EmptyState
+          title="No stories yet"
+          message={`${author.name} hasn't published anything on EtherWorld yet.`}
+          actions={[{ label: "Latest news", href: "/tag/news/", primary: true }, { label: "Back to home", href: "/" }]}
+          topics={topics}
+        />
+      ) : (
+        <>
+          <Grid posts={posts} />
+          <Pagination basePath={`/author/${author.slug}`} pagination={pagination} />
+        </>
+      )}
     </div>
   );
 }

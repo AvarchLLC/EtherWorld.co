@@ -60,6 +60,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = clip(p.meta_description ?? p.custom_excerpt ?? p.excerpt ?? "");
   const image = p.og_image ?? p.twitter_image ?? p.feature_image ?? undefined;
   const isPost = entry.kind === "post";
+  // Once this segment defines its own `openGraph`/`twitter` blocks at all, Next stops inheriting the
+  // site-wide opengraph-image.tsx/twitter-image.tsx fallback for the missing `images` field — so point at
+  // them explicitly rather than leaving `images` undefined and losing the image entirely.
+  const ogImages = image ? [{ url: image }] : [{ url: absoluteUrl("/opengraph-image") }];
+  const twitterImages = image ? [image] : [absoluteUrl("/twitter-image")];
 
   return {
     title: p.meta_title ?? p.title,
@@ -70,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: p.og_title ?? p.title,
       description: p.og_description ?? description,
       url: absoluteUrl(`/${p.slug}/`),
-      images: image ? [{ url: image }] : undefined,
+      images: ogImages,
       ...(isPost && {
         publishedTime: p.published_at,
         modifiedTime: p.updated_at,
@@ -82,7 +87,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title: p.twitter_title ?? p.og_title ?? p.title,
       description: p.twitter_description ?? p.og_description ?? description,
-      images: image ? [image] : undefined,
+      images: twitterImages,
     },
   };
 }

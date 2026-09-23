@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { EipCard } from "@/components/EipCards";
+import { EmptyState } from "@/components/EmptyState";
 import { StoryCard } from "@/components/Stories";
 import { getEipMeta } from "@/lib/eip";
 import { parseEipQuery } from "@/lib/eip-shared";
-import { searchPosts } from "@/lib/ghost";
+import { getTags, searchPosts } from "@/lib/ghost";
 
 export const metadata: Metadata = { title: "Search", robots: { index: false, follow: true } };
 
@@ -15,6 +16,8 @@ export default async function SearchPage({ searchParams }: Props) {
   const eipRef = q ? parseEipQuery(q) : null;
 
   const [posts, eip] = await Promise.all([q ? searchPosts(q, 24) : Promise.resolve([]), eipRef ? getEipMeta(eipRef) : Promise.resolve(null)]);
+  const noResults = q.length > 0 && posts.length === 0 && !eip;
+  const topics = noResults ? (await getTags()).slice(0, 10) : [];
 
   return (
     <div className="glow-top page-container py-14 md:py-20">
@@ -53,6 +56,15 @@ export default async function SearchPage({ searchParams }: Props) {
             <StoryCard key={p.id} post={p} />
           ))}
         </div>
+      )}
+
+      {noResults && (
+        <EmptyState
+          title={`Nothing found for "${q}"`}
+          message="Try a different word, check the spelling, or jump to an EIP by number (like “7702”)."
+          actions={[{ label: "Browse latest news", href: "/tag/news/", primary: true }]}
+          topics={topics}
+        />
       )}
     </div>
   );
