@@ -1053,3 +1053,9 @@ iframe[title="portal-trigger"] {
     animation-delay: 0s !important;
   }
 }
+
+/* ── Ghost comments iframe: keep transparent over dark theme (avoid color-scheme mismatch white backdrop) */
+#ghost-comments-root iframe {
+  color-scheme: light;
+  background: transparent;
+}
