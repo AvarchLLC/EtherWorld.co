@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, ViewTransition } from "react";
 import { Avatar } from "@/components/Avatar";
+import { ArticleTranslator } from "@/components/ArticleTranslator";
 import { AuthorCard } from "@/components/AuthorCard";
 import { BookmarkButton } from "@/components/BookmarkButton";
 import { Comments } from "@/components/Comments";
@@ -221,6 +222,11 @@ async function Article({ post }: { post: Post }) {
                   </span>
                 </div>
               </div>
+              {!gated && (
+                <div className="mt-5 flex justify-center">
+                  <ArticleTranslator slug={post.slug} title={post.title} />
+                </div>
+              )}
               <div className="mt-6 flex flex-col items-center gap-3 xl:hidden">
                 <ShareBar url={url} title={post.title} variant="inline" />
                 <div className="flex items-center gap-2">
