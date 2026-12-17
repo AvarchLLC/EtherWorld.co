@@ -180,10 +180,10 @@ async function Article({ post }: { post: Post }) {
           </div>
         )}
         {!edition && (
-          <header className="glow-top page-container pt-12 md:pt-20">
-            <div className="mx-auto max-w-3xl text-center">
+          <header className="glow-top page-container pt-8 md:pt-12">
+            <div className="mx-auto max-w-4xl text-center">
               {tags.length > 0 && (
-                <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
                   {tags.slice(0, 3).map((t) => (
                     <Link key={t.id} href={`/tag/${t.slug}/`} className="kicker-pill">
                       {t.name}
@@ -191,14 +191,14 @@ async function Article({ post }: { post: Post }) {
                   ))}
                 </p>
               )}
-              <h1 className="mt-4 font-display text-[2.4rem] font-semibold leading-[1.04] tracking-[-0.03em] text-ink sm:text-5xl md:text-[4rem]">
+              <h1 className="mt-4 font-display text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] text-ink sm:text-4xl md:text-[3rem]">
                 {post.title}
               </h1>
               {post.custom_excerpt && (
-                <p className="mx-auto mt-6 max-w-2xl font-display text-[1.3rem] leading-relaxed text-ink-2 text-pretty md:text-2xl">{post.custom_excerpt}</p>
+                <p className="mx-auto mt-4 max-w-3xl font-display text-lg leading-relaxed text-ink-2 text-pretty md:text-xl">{post.custom_excerpt}</p>
               )}
 
-              <div className="mx-auto mt-9 flex max-w-2xl flex-wrap items-center justify-center gap-x-5 gap-y-3 border-y border-line py-3.5 text-sm text-muted sm:justify-between">
+              <div className="mx-auto mt-7 flex max-w-3xl flex-wrap items-center justify-center gap-x-5 gap-y-3 border-y border-line py-3 text-sm text-muted sm:justify-between">
                 <div className="flex items-center gap-3">
                   <span className="flex -space-x-2">
                     {post.authors?.map((a) => (
