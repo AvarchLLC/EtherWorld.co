@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
       { source: "/about", destination: "/about-us/", permanent: true },
       { source: "/contact", destination: "/contact-us-2/", permanent: true },
       { source: "/privacy", destination: "/privacy-policy/", permanent: true },
+      { source: "/newsletter", destination: "/subscribe/", permanent: true },
+      { source: "/weekly", destination: "/tag/weekly/", permanent: true },
     ];
   },
 };
