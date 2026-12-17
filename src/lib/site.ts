@@ -21,13 +21,3 @@ export const POSTS_PER_PAGE = 12;
 export function absoluteUrl(path = "/"): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
-
-/**
- * Ghost Portal (sign-in / account) and comments only work same-origin with Ghost's /members/ API, which is
- * how production is deployed (nginx routes those paths to Ghost). Locally that API isn't reachable, so skip them.
- */
-export const MEMBERS_UI = process.env.NODE_ENV === "production";
-
-// Versions of Ghost's own front-end bundles (served from jsDelivr). Keep in step with the Ghost install.
-export const PORTAL_SRC = "https://cdn.jsdelivr.net/ghost/portal@~2.68/umd/portal.min.js";
-export const COMMENTS_SRC = "https://cdn.jsdelivr.net/ghost/comments-ui@~1.6/umd/comments-ui.min.js";

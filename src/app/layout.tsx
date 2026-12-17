@@ -5,7 +5,7 @@ import { AuthModal } from "@/components/AuthModal";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Ticker } from "@/components/Ticker";
-import { GHOST_URL, MEMBERS_UI, PORTAL_SRC, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Display: Fraunces (expressive, high-contrast serif). Reading: Source Serif 4. UI: Source Sans 3.
@@ -63,19 +63,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <AuthModal />
-        {/* Ghost Portal: sign-in, sign-up and account modals (opened via #/portal/… links). Same-origin with Ghost in production. */}
-        {MEMBERS_UI && process.env.GHOST_CONTENT_API_KEY && (
-          <Script
-            defer
-            src={PORTAL_SRC}
-            data-i18n="true"
-            data-ghost={`${GHOST_URL}/`}
-            data-key={process.env.GHOST_CONTENT_API_KEY}
-            data-api={`${GHOST_URL}/ghost/api/content/`}
-            data-locale="en"
-            crossOrigin="anonymous"
-          />
-        )}
         {/* Same Umami property the Ghost site used, so analytics history stays continuous. */}
         {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && process.env.NODE_ENV === "production" && (
           <Script defer src="https://cloud.umami.is/script.js" data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} />
