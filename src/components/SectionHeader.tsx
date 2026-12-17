@@ -9,8 +9,7 @@ export function SectionHeader({ title, eyebrow, href, linkLabel = "View all", to
       <div className="flex items-end justify-between gap-4">
         <div>
           {eyebrow && (
-            <p className={`flex items-center gap-2.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] ${band ? "text-[#e6c08a]" : "text-accent-text"}`}>
-              <span aria-hidden className={`h-px w-6 ${band ? "bg-[#e6c08a]" : "bg-hi"}`} />
+            <p className={`text-[0.7rem] font-bold uppercase tracking-[0.16em] ${band ? "text-[#e6c08a]" : "text-accent-text"}`}>
               {eyebrow}
             </p>
           )}

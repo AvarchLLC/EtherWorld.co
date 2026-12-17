@@ -9,8 +9,7 @@ export function TocSidebar({ headings }: { headings: Heading[] }) {
 
   return (
     <nav aria-label="In this article">
-      <p className="mb-3 flex items-center gap-2.5 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-accent-text">
-        <span aria-hidden className="h-px w-5 bg-hi" />
+      <p className="mb-3 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-accent-text">
         In this article
       </p>
       <ol className="max-h-[17rem] space-y-0.5 overflow-y-auto border-l border-line pr-1 text-[0.86rem] leading-snug">

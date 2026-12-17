@@ -5,7 +5,7 @@ import { loadOgFonts } from "./ogFonts";
 import { SITE_NAME, SITE_TAGLINE } from "./site";
 
 export const OG_SIZE = { width: 1200, height: 630 };
-export const OG_ALT = `${SITE_NAME} — ${SITE_TAGLINE}`;
+export const OG_ALT = `${SITE_NAME} | ${SITE_TAGLINE}`;
 
 // The logo doesn't depend on request data, so read it once at module scope (see Next's own og-image docs).
 const logoSrc = `data:image/png;base64,${await readFile(join(process.cwd(), "public/brand/mark.png"), "base64")}`;

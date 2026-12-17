@@ -14,8 +14,7 @@ export function StartHere({ posts }: { posts: Post[] }) {
   return (
     <section className="page-container mt-20 md:mt-28" aria-labelledby="start-here">
       <div className="mb-8 max-w-2xl">
-        <p className="flex items-center gap-2.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-accent-text">
-          <span aria-hidden className="h-px w-6 bg-hi" />
+        <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-accent-text">
           New to Ethereum?
         </p>
         <h2 id="start-here" className="mt-2 font-display text-[2rem] font-semibold leading-none tracking-[-0.025em] text-ink md:text-[2.4rem]">

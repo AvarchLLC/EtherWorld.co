@@ -66,7 +66,7 @@ export function ReadingTools({ variant = "rail" }: { variant?: "rail" | "inline"
           Aa
         </span>
       )}
-      <button type="button" onClick={cycleSize} title={`Text size: ${SIZE_LABEL[size]} — click to change`} aria-label={`Text size: ${SIZE_LABEL[size]}. Click to change.`} className={btn}>
+      <button type="button" onClick={cycleSize} title={`Text size: ${SIZE_LABEL[size]} (click to change)`} aria-label={`Text size: ${SIZE_LABEL[size]}. Click to change.`} className={btn}>
         <span aria-hidden className="font-display text-[0.95rem] font-bold leading-none">
           Aa
         </span>

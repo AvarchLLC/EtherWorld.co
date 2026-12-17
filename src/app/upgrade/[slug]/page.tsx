@@ -33,15 +33,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // name lives in the UPGRADES config (also what the homepage's upgrade cards use).
   const name = UPGRADES.find((u) => u.slug === slug)!.name;
 
-  const description = tag.meta_description ?? tag.description ?? `Ethereum's ${name} upgrade — EtherWorld's coverage and the EIPs in scope, tracked live.`;
+  const description = tag.meta_description ?? tag.description ?? `Ethereum's ${name} upgrade: EtherWorld's coverage and the EIPs in scope, tracked live.`;
   return {
-    title: `${name} — Ethereum Upgrade Tracker`,
+    title: `${name} | Ethereum Upgrade Tracker`,
     description,
     alternates: { canonical: `/upgrade/${slug}/` },
     // Explicit fallback: an `openGraph` block with no `images` key at all still suppresses inheriting the
     // site-wide opengraph-image.tsx default, since this segment now owns its own `openGraph` object.
     openGraph: {
-      title: `${name} — Ethereum Upgrade Tracker`,
+      title: `${name} | Ethereum Upgrade Tracker`,
       description,
       url: absoluteUrl(`/upgrade/${slug}/`),
       images: [absoluteUrl("/opengraph-image")],
@@ -73,7 +73,7 @@ export default async function UpgradePage({ params }: Props) {
     { label: "Stories", value: compactNumber(totalStories) },
     { label: "EIPs tracked", value: String(eipMetas.length) },
     { label: "Final", value: String(finalCount) },
-    { label: "Last covered", value: lastCovered ? formatDate(lastCovered) : "—" },
+    { label: "Last covered", value: lastCovered ? formatDate(lastCovered) : "N/A" },
   ];
 
   return (
@@ -117,8 +117,7 @@ export default async function UpgradePage({ params }: Props) {
 
       <section aria-labelledby="upgrade-timeline" className="mt-16 max-w-3xl md:mt-20">
         <div className="mb-8">
-          <p className="flex items-center gap-2.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-accent-text">
-            <span aria-hidden className="h-px w-6 bg-hi" />
+          <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-accent-text">
             As it happened
           </p>
           <h2 id="upgrade-timeline" className="mt-2 font-display text-[2rem] font-semibold leading-none tracking-[-0.025em] text-ink md:text-[2.4rem]">

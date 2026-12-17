@@ -17,12 +17,11 @@ export async function Footer() {
           <span aria-hidden className="numeral pointer-events-none absolute -right-6 -top-10 hidden text-[15rem] opacity-25 md:block">Ξ</span>
           <div className="relative grid gap-8 md:grid-cols-2 md:items-center md:gap-14">
             <div>
-              <p className="flex items-center gap-2.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[#e6c08a]">
-                <span aria-hidden className="h-px w-6 bg-[#e6c08a]" />
+              <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[#e6c08a]">
                 The EtherWorld newsletter
               </p>
               <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.025em] text-white md:text-5xl">Ethereum, without the noise.</h2>
-              <p className="mt-4 max-w-md text-lg leading-relaxed text-white/75">Protocol calls, EIP changes and the stories that matter — one digest every week.</p>
+              <p className="mt-4 max-w-md text-lg leading-relaxed text-white/75">Protocol calls, EIP changes and the stories that matter. One digest every week.</p>
             </div>
             <NewsletterForm tone="band" />
           </div>
@@ -34,7 +33,7 @@ export async function Footer() {
           <div>
             <Logo />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-ink-2">
-              Independent Ethereum media since 2017 — news, technology, ecosystem projects, All Core Devs summaries and EIP explainers.
+              Independent Ethereum media since 2017: news, technology, ecosystem projects, All Core Devs summaries and EIP explainers.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {[
@@ -72,7 +71,7 @@ export async function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} EtherWorld.co — Content is for information only and is not financial advice.</p>
+          <p>© {new Date().getFullYear()} EtherWorld.co · Content is for information only and is not financial advice.</p>
           <p className="flex gap-5">
             <Link href="/disclaimer/" className="hover:text-accent-text">Disclaimer</Link>
             <Link href="/privacy-policy/" className="hover:text-accent-text">Privacy</Link>

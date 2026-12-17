@@ -71,7 +71,7 @@ export default async function HomePage() {
           potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/search/?q={search_term_string}`, "query-input": "required name=search_term_string" },
         }}
       />
-      <h1 className="sr-only">EtherWorld — independent Ethereum news, protocol development and research</h1>
+      <h1 className="sr-only">EtherWorld: independent Ethereum news, protocol development and research</h1>
 
       <HeroCarousel slides={hero.map(toSlide)} />
       <TodayStrip />
@@ -187,7 +187,7 @@ export default async function HomePage() {
                 </div>
                 <h3 className="mt-6 font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-white md:text-[2.5rem]">
                   <Link href={`/${featuredEdition.slug}/`} className="after:absolute after:inset-0 hover:text-[#e6c08a]">
-                    {featuredEdition.title.replace(/^EtherWorld Weekly\s*-\s*/i, "This week in Ethereum — Edition ")}
+                    {featuredEdition.title.replace(/^EtherWorld Weekly\s*-\s*/i, "This week in Ethereum · Edition ")}
                   </Link>
                 </h3>
                 <p className="clamp-3 mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75">{featuredEdition.custom_excerpt ?? featuredEdition.excerpt}</p>

@@ -319,8 +319,7 @@ async function Article({ post }: { post: Post }) {
                 <SponsorCard items={SPONSORS} />
                 {popular.length > 0 && (
                   <section aria-labelledby="popular">
-                    <p id="popular" className="mb-4 flex items-center gap-2.5 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-accent-text">
-                      <span aria-hidden className="h-px w-5 bg-hi" />
+                    <p id="popular" className="mb-4 text-[0.66rem] font-bold uppercase tracking-[0.16em] text-accent-text">
                       Most popular
                     </p>
                     <ol className="divide-y divide-line">
@@ -348,7 +347,7 @@ async function Article({ post }: { post: Post }) {
       {related.length > 0 && (
         <section className="page-container mt-24 md:mt-32" aria-labelledby="related">
           <div className="mb-8">
-            <p className="flex items-center gap-2.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-accent-text"><span aria-hidden className="h-px w-6 bg-hi" />More from EtherWorld</p>
+            <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-accent-text">More from EtherWorld</p>
             <h2 id="related" className="mt-2 font-display text-[2rem] font-semibold leading-none tracking-[-0.025em] text-ink md:text-[2.4rem]">
               Keep reading
             </h2>

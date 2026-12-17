@@ -24,7 +24,7 @@ export function NewsletterForm({ tone = "band", className = "" }: { tone?: "band
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? "Something went wrong. Please try again.");
       form.reset();
-      setState({ status: "success", message: "Check your inbox — we sent you a confirmation link." });
+      setState({ status: "success", message: "Check your inbox. We sent you a confirmation link." });
     } catch (err) {
       setState({ status: "error", message: (err as Error).message });
     }
@@ -61,7 +61,7 @@ export function NewsletterForm({ tone = "band", className = "" }: { tone?: "band
         </button>
       </div>
       <p aria-live="polite" className={`mt-3 min-h-5 text-sm ${state.status === "error" ? (band ? "text-white" : "text-accent-text") : band ? "text-white/80" : "text-muted"}`}>
-        {state.message ?? "Free weekly digest. No spam — unsubscribe anytime."}
+        {state.message ?? "Free weekly digest. No spam, unsubscribe anytime."}
       </p>
     </form>
   );

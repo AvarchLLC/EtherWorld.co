@@ -50,7 +50,7 @@ export function GatedContent({ slug, previewHtml, paid }: { slug: string; previe
                 </svg>
                 <h2 className="mt-3 font-display text-2xl font-semibold text-ink">{paid ? "This story is for paid subscribers" : "This story is for members"}</h2>
                 <p className="mx-auto mt-2 max-w-md text-[0.98rem] leading-relaxed text-ink-2">
-                  {paid ? "Upgrade your membership to keep reading." : "Join EtherWorld for free to keep reading — one email, no password."}
+                  {paid ? "Upgrade your membership to keep reading." : "Join EtherWorld for free to keep reading. One email, no password."}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <button type="button" onClick={() => openAuthModal("subscribe")} className="btn btn-primary px-6 py-3">

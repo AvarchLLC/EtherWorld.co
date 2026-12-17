@@ -7,7 +7,7 @@ export const GHOST_URL = (process.env.GHOST_URL ?? "https://etherworld.co").repl
 export const SITE_NAME = "EtherWorld";
 export const SITE_TAGLINE = "Ethereum news, protocol development & research";
 export const SITE_DESCRIPTION =
-  "Independent Ethereum media since 2017 — news, All Core Devs coverage, EIP explainers, upgrade tracking and ecosystem stories.";
+  "Independent Ethereum media since 2017: news, All Core Devs coverage, EIP explainers, upgrade tracking and ecosystem stories.";
 
 export const SOCIAL = {
   twitter: "https://twitter.com/ether_world",

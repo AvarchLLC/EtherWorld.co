@@ -21,11 +21,11 @@ const ui = Source_Sans_3({ subsets: ["latin", "latin-ext"], variable: "--nf-ui",
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME} — ${SITE_TAGLINE}`, template: `%s — ${SITE_NAME}` },
+  title: { default: `${SITE_NAME} | ${SITE_TAGLINE}`, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   alternates: { canonical: "/", types: { "application/rss+xml": `${SITE_URL}/rss/` } },
-  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US", title: `${SITE_NAME} — ${SITE_TAGLINE}`, description: SITE_DESCRIPTION },
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US", title: `${SITE_NAME} | ${SITE_TAGLINE}`, description: SITE_DESCRIPTION },
   twitter: { card: "summary_large_image", site: "@ether_world", creator: "@ether_world" },
   robots: { index: true, follow: true, "max-image-preview": "large" },
 };

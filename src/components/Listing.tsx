@@ -14,7 +14,7 @@ export function parsePage(raw: string | undefined): number {
   return n;
 }
 
-const pageSuffix = (page: number) => (page > 1 ? ` — Page ${page}` : "");
+const pageSuffix = (page: number) => (page > 1 ? ` | Page ${page}` : "");
 const pagePath = (base: string, page: number) => (page > 1 ? `${base}/page/${page}/` : `${base}/`);
 
 function Grid({ posts }: { posts: Awaited<ReturnType<typeof getPosts>>["posts"] }) {
@@ -67,7 +67,7 @@ export async function TagListing({ slug, page }: { slug: string; page: number })
       {posts.length === 0 ? (
         <EmptyState
           title="No stories here yet"
-          message={`We haven't published anything under ${tag.name} yet — check back soon, or see what's new elsewhere.`}
+          message={`We haven't published anything under ${tag.name} yet. Check back soon, or see what's new elsewhere.`}
           actions={[{ label: "Latest news", href: "/tag/news/", primary: true }, { label: "Back to home", href: "/" }]}
           topics={(await getTags()).filter((t) => t.slug !== tag.slug).slice(0, 8)}
         />
