@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache, ViewTransition } from "react";
 import { Avatar } from "@/components/Avatar";
 import { AuthorCard } from "@/components/AuthorCard";
+import { BookmarkButton } from "@/components/BookmarkButton";
 import { Comments } from "@/components/Comments";
 import { Cover } from "@/components/Cover";
 import { EipPanel } from "@/components/EipCards";
@@ -26,7 +27,7 @@ import { getEipMetas } from "@/lib/eip";
 import { formatDate, formatDateLong, parseWeeklyEdition, readingLabel } from "@/lib/format";
 import { getPageBySlug, getPostBySlug, getPosts, getRelatedPosts, getSettings, kickerTag, publicTags } from "@/lib/ghost";
 import { SPONSORS } from "@/lib/sponsors";
-import { absoluteUrl, COMMENTS_SRC, GHOST_URL, MEMBERS_UI, SITE_NAME } from "@/lib/site";
+import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import type { Post } from "@/lib/types";
 import "@/styles/ghost-cards.css";
 
@@ -135,7 +136,6 @@ async function Article({ post }: { post: Post }) {
   ]);
   const popular = popularRes.posts.slice(0, 4);
   const showSectionNav = !gated && headings.length >= (edition ? 2 : 3);
-  const showComments = MEMBERS_UI && settings.comments_enabled !== "off" && !!process.env.GHOST_CONTENT_API_KEY;
 
   return (
     <>
@@ -223,7 +223,10 @@ async function Article({ post }: { post: Post }) {
               </div>
               <div className="mt-6 flex flex-col items-center gap-3 xl:hidden">
                 <ShareBar url={url} title={post.title} variant="inline" />
-                <ReadingTools variant="inline" />
+                <div className="flex items-center gap-2">
+                  <ReadingTools variant="inline" />
+                  <BookmarkButton slug={post.slug} title={post.title} featureImage={post.feature_image} excerpt={post.custom_excerpt ?? post.excerpt} />
+                </div>
               </div>
             </div>
           </header>
@@ -262,6 +265,7 @@ async function Article({ post }: { post: Post }) {
                 <ShareBar url={url} title={post.title} variant="rail" />
                 <div className="h-px w-6 bg-line" aria-hidden />
                 <ReadingTools variant="rail" />
+                <BookmarkButton slug={post.slug} title={post.title} featureImage={post.feature_image} excerpt={post.custom_excerpt ?? post.excerpt} />
               </div>
             </div>
 
@@ -298,18 +302,7 @@ async function Article({ post }: { post: Post }) {
                 ))}
               </div>
 
-              {showComments && (
-                <Comments
-                  key={post.id}
-                  postId={post.id}
-                  ghostUrl={GHOST_URL}
-                  apiKey={process.env.GHOST_CONTENT_API_KEY!}
-                  scriptSrc={COMMENTS_SRC}
-                  accentColor={settings.accent_color ?? "#8B1E2D"}
-                  publication={settings.title}
-                  mode={settings.comments_enabled === "paid" ? "paid" : "all"}
-                />
-              )}
+              {settings.comments_enabled !== "off" && <Comments key={post.id} slug={post.slug} />}
             </div>
 
             <aside aria-label="Article extras" className="article-aside mt-16 xl:mt-0">

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { openAuthModal, type AuthUser } from "./AuthModal";
 
@@ -51,6 +52,13 @@ export function MemberButton() {
         {menuOpen && (
           <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-line bg-surface p-2 shadow-xl">
             <p className="truncate px-3 py-2 text-xs text-muted">{user.email}</p>
+            <Link
+              href="/saved/"
+              onClick={() => setMenuOpen(false)}
+              className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-accent-text"
+            >
+              Saved stories
+            </Link>
             <button
               type="button"
               onClick={signOut}
