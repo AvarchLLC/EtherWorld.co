@@ -123,31 +123,53 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
         {/* ── story rail */}
         {slides.length > 1 && (
           <div className="mt-8 lg:mt-12">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3.5 flex items-center justify-between gap-3">
               <p className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted">
                 Top stories <span className="text-accent-text">{index + 1}</span> / {slides.length}
               </p>
-              <button
-                type="button"
-                onClick={() => setPlaying((p) => !p)}
-                aria-pressed={!playing}
-                className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-ink-2 transition-colors hover:border-hi hover:text-accent-text"
-              >
-                {playing ? (
-                  <svg className="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <rect x="6" y="5" width="4" height="14" rx="1" />
-                    <rect x="14" y="5" width="4" height="14" rx="1" />
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => go(index - 1)}
+                  aria-label="Previous story"
+                  className="inline-flex size-8 items-center justify-center rounded-full border border-line text-ink-2 transition-colors hover:border-hi hover:text-accent-text"
+                >
+                  <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="m15 18-6-6 6-6" />
                   </svg>
-                ) : (
-                  <svg className="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <path d="M8 5v14l11-7z" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => go(index + 1)}
+                  aria-label="Next story"
+                  className="inline-flex size-8 items-center justify-center rounded-full border border-line text-ink-2 transition-colors hover:border-hi hover:text-accent-text"
+                >
+                  <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="m9 18 6-6-6-6" />
                   </svg>
-                )}
-                {playing ? "Pause" : "Play"}
-              </button>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPlaying((p) => !p)}
+                  aria-pressed={!playing}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold text-ink-2 transition-colors hover:border-hi hover:text-accent-text"
+                >
+                  {playing ? (
+                    <svg className="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <rect x="6" y="5" width="4" height="14" rx="1" />
+                      <rect x="14" y="5" width="4" height="14" rx="1" />
+                    </svg>
+                  ) : (
+                    <svg className="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  )}
+                  {playing ? "Pause" : "Play"}
+                </button>
+              </div>
             </div>
 
-            <div role="tablist" aria-label="Choose a story" onKeyDown={onKeyDown} className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
+            <div role="tablist" aria-label="Choose a story" onKeyDown={onKeyDown} className="sidebar-scroll -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
               {slides.map((s, i) => {
                 const active = i === index;
                 return (
@@ -163,15 +185,20 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                     aria-controls={`hero-panel-${i}`}
                     tabIndex={active ? 0 : -1}
                     onClick={() => go(i)}
-                    className="hero-tab min-w-[15.5rem] snap-start lg:min-w-0"
+                    className="hero-tab min-w-[16rem] snap-start lg:min-w-0"
                   >
-                    <span className="flex items-start gap-3">
-                      <span className="relative aspect-video w-[5.4rem] shrink-0 overflow-hidden rounded-md bg-surface-2">
-                        <Cover src={s.image} alt="" sizes="88px" />
+                    <span className="flex items-start gap-2.5">
+                      <span className="relative aspect-video w-[4.6rem] shrink-0 overflow-hidden rounded-md bg-surface-2">
+                        <Cover src={s.image} alt="" sizes="80px" />
                       </span>
-                      <span className="clamp-3 text-[0.84rem] font-semibold leading-snug text-ink">{s.title}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[0.65rem] font-bold uppercase tracking-[0.14em] text-accent-text">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <span className="clamp-2 mt-0.5 text-[0.83rem] font-semibold leading-snug text-ink">{s.title}</span>
+                      </span>
                     </span>
-                    <span className="mt-2.5 block h-[3px] overflow-hidden rounded-full bg-line">
+                    <span className="mt-3 block h-[2.5px] overflow-hidden rounded-full bg-line/70">
                       {active ? (
                         <span
                           key={index}

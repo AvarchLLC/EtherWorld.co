@@ -462,21 +462,27 @@
     }
   }
   .hero-tab {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     text-align: left;
-    border-radius: 0.8rem;
-    border: 1px solid transparent;
-    padding: 0.55rem;
-    transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
-    opacity: 0.62;
+    border-radius: 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+    background: color-mix(in srgb, var(--surface) 45%, transparent);
+    padding: 0.65rem 0.75rem;
+    transition: background-color 0.2s, border-color 0.2s, opacity 0.2s, box-shadow 0.2s;
+    opacity: 0.78;
   }
   .hero-tab:hover {
     opacity: 1;
-    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    background: var(--surface);
+    border-color: var(--line);
   }
   .hero-tab[aria-selected="true"] {
     opacity: 1;
     background: var(--surface);
-    border-color: color-mix(in srgb, var(--hi) 40%, var(--line));
+    border-color: color-mix(in srgb, var(--hi) 55%, var(--line));
+    box-shadow: 0 10px 26px -14px var(--glow);
   }
   @media (prefers-reduced-motion: reduce) {
     .hero-copy,
