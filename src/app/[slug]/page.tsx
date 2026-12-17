@@ -264,7 +264,7 @@ async function Article({ post }: { post: Post }) {
         <div className="page-container mt-10 md:mt-12">
           <div className="article-grid">
             <div className="article-rail hidden xl:block">
-              <div className="sticky top-28 flex flex-col items-center gap-8">
+              <div className="sticky top-28 flex flex-col items-center gap-4">
                 <ShareBar url={url} title={post.title} variant="rail" />
                 <div className="h-px w-6 bg-line" aria-hidden />
                 <ReadingTools variant="rail" />
