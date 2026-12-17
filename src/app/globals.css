@@ -114,11 +114,6 @@
     scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
   body {
     background: var(--paper);
     color: var(--ink);
@@ -169,6 +164,11 @@
 
   /* ── type helpers */
   .kicker {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding-block: 0.25rem;
+    margin-block: -0.25rem;
     font-family: var(--ff-ui);
     font-size: 0.7rem;
     font-weight: 700;

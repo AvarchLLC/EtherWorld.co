@@ -65,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthModal />
         {/* Same Umami property the Ghost site used, so analytics history stays continuous. */}
         {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && process.env.NODE_ENV === "production" && (
-          <Script defer src="https://cloud.umami.is/script.js" data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} />
+          <Script strategy="lazyOnload" src="https://cloud.umami.is/script.js" data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} />
         )}
       </body>
     </html>

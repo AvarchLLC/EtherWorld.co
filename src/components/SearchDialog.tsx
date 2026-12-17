@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { eipInsightUrl, eipLabel, statusHue, type EipMeta } from "@/lib/eip-shared";
 
-type Hit = { id: string; slug: string; title: string; published_at: string; tag?: string };
+type Hit = { id: string; slug: string; href?: string; title: string; published_at: string; tag?: string };
 type SearchResult = { q: string; hits: Hit[]; eip: EipMeta | null; failed: boolean };
 
 const QUICK_LINKS = [
@@ -42,7 +42,7 @@ export function SearchDialog() {
 
   const rows = useMemo<Row[]>(() => {
     const eipRow: Row[] = showing.eip ? [{ kind: "eip", eip: showing.eip, href: eipInsightUrl(showing.eip), external: true, key: "eip" }] : [];
-    const hitRows: Row[] = showing.hits.map((h) => ({ kind: "hit", hit: h, href: `/${h.slug}/`, key: h.id }));
+    const hitRows: Row[] = showing.hits.map((h) => ({ kind: "hit", hit: h, href: h.href ?? `/${h.slug}/`, key: h.id }));
     return [...eipRow, ...hitRows];
   }, [showing]);
 
@@ -210,7 +210,7 @@ export function SearchDialog() {
             </div>
           )}
 
-          <div id="search-results" role="listbox" aria-label="Results" className="max-h-[55vh] overflow-y-auto" aria-live="polite">
+          <div id="search-results" role="listbox" aria-label="Results" className="min-h-[16rem] max-h-[55vh] overflow-y-auto" aria-live="polite">
             {status === "idle" && rows.length === 0 && <p className="px-5 py-6 text-sm text-muted">Type at least two characters. Press Enter for the full results page.</p>}
             {status === "idle" && rows.length > 0 && (
               <p className="px-5 pb-1 pt-3 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-accent-text">Trending now</p>
@@ -248,7 +248,7 @@ export function SearchDialog() {
                             {row.eip.status}
                           </span>
                           <span className="min-w-0">
-                            <span className="font-mono text-[0.85rem] font-bold text-accent-text">{eipLabel(row.eip)}</span>
+                            <span className="font-sans text-[0.85rem] font-bold tabular-nums text-accent-text">{eipLabel(row.eip)}</span>
                             <span className="mt-0.5 block font-display text-[1.05rem] font-semibold leading-snug text-ink">{row.eip.title}</span>
                             <span className="text-xs text-muted">Standard · EIPsInsight ↗</span>
                           </span>

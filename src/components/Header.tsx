@@ -18,7 +18,7 @@ export async function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-line bg-paper/80 backdrop-blur-xl supports-[backdrop-filter]:bg-paper/70">
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-xl supports-[backdrop-filter]:bg-paper/92">
         <div className="page-container flex h-[4.25rem] items-center gap-6">
           <Logo />
 

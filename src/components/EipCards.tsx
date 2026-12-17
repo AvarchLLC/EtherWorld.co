@@ -12,7 +12,7 @@ export function EipCard({ eip }: { eip: EipMeta }) {
       className="surface-card group flex flex-col p-5 font-sans"
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="font-mono text-[0.95rem] font-bold tracking-tight text-accent-text">{eipLabel(eip)}</span>
+        <span className="font-sans text-[0.95rem] font-bold tracking-tight tabular-nums text-accent-text">{eipLabel(eip)}</span>
         <span
           className="rounded-full px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wider"
           style={{

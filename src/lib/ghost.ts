@@ -130,12 +130,20 @@ function nqlString(input: string): string {
 export async function searchPosts(query: string, limit = 12): Promise<Post[]> {
   const q = nqlString(query);
   if (q.length < 2) return [];
+  const fetchLimit = Math.min(Math.max(limit * 3, 24), 50);
   const { posts } = await getPosts({
-    limit,
+    limit: fetchLimit,
     filter: `title:~'${q}',custom_excerpt:~'${q}'`,
     revalidate: 120,
   });
-  return posts;
+  const qLower = q.toLowerCase();
+  return [...posts]
+    .sort((a, b) => {
+      const aTitle = a.title.toLowerCase().includes(qLower) ? 1 : 0;
+      const bTitle = b.title.toLowerCase().includes(qLower) ? 1 : 0;
+      return bTitle - aTitle;
+    })
+    .slice(0, limit);
 }
 
 /** Posts sharing the most specific topic tag with `post` (falls back to the latest posts). */
@@ -280,6 +288,7 @@ const GENERIC_TAGS = new Set([
   "latest",
   "projects",
   "bulletin",
+  "acd",
 ]);
 
 export function publicTags(post: Pick<Post, "tags">): Tag[] {
@@ -289,7 +298,7 @@ export function publicTags(post: Pick<Post, "tags">): Tag[] {
 /** The most specific public tag — used as the small red kicker above headlines. */
 export function kickerTag(post: Pick<Post, "tags">): Tag | undefined {
   const tags = publicTags(post);
-  return tags.find((t) => !GENERIC_TAGS.has(t.slug)) ?? tags[0];
+  return tags.find((t) => !GENERIC_TAGS.has(t.slug)) ?? tags.find((t) => t.slug === "acd") ?? tags[0];
 }
 
 function emptyPagination(): Pagination {
