@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import Script from "next/script";
+import { AuthModal } from "@/components/AuthModal";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Ticker } from "@/components/Ticker";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        <AuthModal />
         {/* Ghost Portal: sign-in, sign-up and account modals (opened via #/portal/… links). Same-origin with Ghost in production. */}
         {MEMBERS_UI && process.env.GHOST_CONTENT_API_KEY && (
           <Script

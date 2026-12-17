@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { openAuthModal } from "./AuthModal";
 
 type State = { status: "checking" | "denied" } | { status: "granted"; html: string };
 
@@ -52,12 +53,12 @@ export function GatedContent({ slug, previewHtml, paid }: { slug: string; previe
                   {paid ? "Upgrade your membership to keep reading." : "Join EtherWorld for free to keep reading — one email, no password."}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                  <a href="#/portal/signup" className="btn btn-primary px-6 py-3">
+                  <button type="button" onClick={() => openAuthModal("subscribe")} className="btn btn-primary px-6 py-3">
                     Sign up free
-                  </a>
-                  <a href="#/portal/signin" className="btn btn-ghost px-6 py-3">
+                  </button>
+                  <button type="button" onClick={() => openAuthModal("signin")} className="btn btn-ghost px-6 py-3">
                     Sign in
-                  </a>
+                  </button>
                 </div>
               </>
             )}

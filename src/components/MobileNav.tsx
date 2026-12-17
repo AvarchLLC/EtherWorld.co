@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { openAuthModal } from "./AuthModal";
 import type { NavGroup } from "@/lib/types";
 
 export function MobileNav({ groups }: { groups: NavGroup[] }) {
@@ -79,12 +80,12 @@ export function MobileNav({ groups }: { groups: NavGroup[] }) {
             </ul>
           </nav>
           <div className="mt-6 grid gap-3" onClick={close}>
-            <a href="#/portal/signup" className="btn btn-primary w-full py-3.5">
+            <button type="button" onClick={() => openAuthModal("subscribe")} className="btn btn-primary w-full py-3.5">
               Subscribe to the newsletter
-            </a>
-            <a href="#/portal/signin" className="btn btn-ghost w-full py-3.5">
+            </button>
+            <button type="button" onClick={() => openAuthModal("signin")} className="btn btn-ghost w-full py-3.5">
               Sign in
-            </a>
+            </button>
           </div>
         </div>,
         document.body,
