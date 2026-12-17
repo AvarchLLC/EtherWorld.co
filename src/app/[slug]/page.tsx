@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, ViewTransition } from "react";
 import { Avatar } from "@/components/Avatar";
+import { ArticleAudioPlayer } from "@/components/ArticleAudioPlayer";
 import { ArticleTranslator } from "@/components/ArticleTranslator";
 import { AuthorCard } from "@/components/AuthorCard";
 import { BookmarkButton } from "@/components/BookmarkButton";
@@ -338,6 +339,7 @@ async function Article({ post }: { post: Post }) {
             </div>
 
             <div className="article-main min-w-0">
+              {!gated && <ArticleAudioPlayer title={post.title} readingTime={post.reading_time} targetId="article-body" />}
               {!gated && !isWeekly && post.reading_time >= 4 && headings.length >= 3 && (
                 <div className="xl:hidden">
                   <Toc headings={headings} />
