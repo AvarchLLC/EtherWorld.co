@@ -12,34 +12,40 @@ export function StartHere({ posts }: { posts: Post[] }) {
   if (posts.length === 0) return null;
 
   return (
-    <section className="page-container mt-20 md:mt-28" aria-labelledby="start-here">
-      <div className="mb-8 max-w-2xl">
-        <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-accent-text">
-          New to Ethereum?
+    <section className="page-container mt-14 md:mt-20" aria-labelledby="start-here">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-accent-text">
+            New to Ethereum?
+          </p>
+          <h2 id="start-here" className="mt-1.5 font-display text-[1.75rem] font-semibold leading-none tracking-[-0.025em] text-ink md:text-[2.1rem]">
+            Start here
+          </h2>
+        </div>
+        <p className="max-w-md text-sm text-ink-2">
+          A short reading path from the fundamentals to what Ethereum is working on right now.
         </p>
-        <h2 id="start-here" className="mt-2 font-display text-[2rem] font-semibold leading-none tracking-[-0.025em] text-ink md:text-[2.4rem]">
-          Start here
-        </h2>
-        <p className="mt-4 text-[1.02rem] leading-relaxed text-ink-2">A short reading path from the fundamentals to what Ethereum is working on right now.</p>
       </div>
 
-      <ol className="divide-y divide-line border-y border-line">
+      <ol className="grid gap-3.5 sm:grid-cols-2">
         {posts.map((p, i) => (
-          <li key={p.id} className="story relative flex items-baseline gap-5 py-6 first:pt-0 last:pb-0 sm:gap-8">
-            <span aria-hidden className="numeral w-10 shrink-0 text-[2.4rem] sm:w-14 sm:text-[3.2rem]">
-              {i + 1}
-            </span>
-            <div className="min-w-0">
-              <h3 className="story-title font-display text-[1.3rem] font-semibold leading-snug text-ink transition-colors sm:text-[1.5rem]">
-                <Link href={`/${p.slug}/`} className="after:absolute after:inset-0">
-                  {p.title}
-                </Link>
-              </h3>
-              {(p.custom_excerpt ?? p.excerpt) && (
-                <p className="clamp-2 mt-1.5 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2">{p.custom_excerpt ?? p.excerpt}</p>
+          <li
+            key={p.id}
+            className="story relative flex flex-col justify-between rounded-2xl border border-line bg-surface/55 p-5 transition-colors hover:border-hi/60 hover:bg-surface"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span aria-hidden className="text-xs font-bold tracking-[0.14em] text-accent-text">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              {Number.isFinite(p.reading_time) && (
+                <span className="text-xs text-muted">{readingLabel(p.reading_time)}</span>
               )}
-              {Number.isFinite(p.reading_time) && <p className="mt-2 text-[0.78rem] text-muted">{readingLabel(p.reading_time)}</p>}
             </div>
+            <h3 className="story-title mt-3 font-display text-[1.15rem] font-semibold leading-snug text-ink transition-colors sm:text-[1.25rem]">
+              <Link href={`/${p.slug}/`} className="after:absolute after:inset-0">
+                {p.title}
+              </Link>
+            </h3>
           </li>
         ))}
       </ol>
