@@ -3,8 +3,8 @@
 Description=EtherWorld Next.js front-end
 After=network.target
 # ghost-cli names its unit after the domain, e.g. ghost_etherworld-co.service (check: systemctl list-units 'ghost_*')
-Wants=ghost_etherworld-co.service
-After=ghost_etherworld-co.service
+Wants=ghost_localhost-1.service
+After=ghost_localhost-1.service
 
 [Service]
 Type=simple
