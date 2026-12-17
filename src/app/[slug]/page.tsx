@@ -198,7 +198,7 @@ async function Article({ post }: { post: Post }) {
                 <p className="mx-auto mt-6 max-w-2xl font-display text-[1.3rem] leading-relaxed text-ink-2 text-pretty md:text-2xl">{post.custom_excerpt}</p>
               )}
 
-              <div className="mx-auto mt-9 flex max-w-xl flex-wrap items-center justify-center gap-x-5 gap-y-3 border-y border-line py-4 text-sm text-muted">
+              <div className="mx-auto mt-9 flex max-w-2xl flex-wrap items-center justify-center gap-x-5 gap-y-3 border-y border-line py-3.5 text-sm text-muted sm:justify-between">
                 <div className="flex items-center gap-3">
                   <span className="flex -space-x-2">
                     {post.authors?.map((a) => (
@@ -221,12 +221,8 @@ async function Article({ post }: { post: Post }) {
                     </span>
                   </span>
                 </div>
+                {!gated && <ArticleTranslator slug={post.slug} title={post.title} />}
               </div>
-              {!gated && (
-                <div className="mt-5 flex justify-center">
-                  <ArticleTranslator slug={post.slug} title={post.title} />
-                </div>
-              )}
               <div className="mt-6 flex flex-col items-center gap-3 xl:hidden">
                 <ShareBar url={url} title={post.title} variant="inline" />
                 <div className="flex items-center gap-2">
