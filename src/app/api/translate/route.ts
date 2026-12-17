@@ -40,26 +40,33 @@ HTML: ${JSON.stringify(html)}`;
   return JSON.parse(text) as { title: string; html: string };
 }
 
-async function translateWithOpenAI(apiKey: string, targetLang: string, title: string, html: string) {
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+async function translateWithChatAPI(
+  endpoint: string,
+  apiKey: string,
+  model: string,
+  targetLang: string,
+  title: string,
+  html: string,
+) {
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model,
       response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
-          content: `Translate the article title and HTML body into ${targetLang}. Preserve all HTML tags, attributes, URLs, tables, and <pre>/<code> blocks intact. Return JSON {"title": "...", "html": "..."}.`,
+          content: `Translate the article title and HTML body into ${targetLang}. Preserve all HTML tags, attributes, URLs, tables, and <pre>/<code> blocks intact. Do NOT translate code snippets, URLs, or EIP/ERC numbers. Return JSON {"title": "...", "html": "..."}.`,
         },
         { role: "user", content: JSON.stringify({ title, html }) },
       ],
     }),
   });
-  if (!res.ok) throw new Error(`OpenAI error ${res.status}`);
+  if (!res.ok) throw new Error(`Chat API error ${res.status}`);
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   return JSON.parse(data.choices?.[0]?.message?.content ?? "{}") as { title: string; html: string };
 }
@@ -85,19 +92,22 @@ export async function POST(request: NextRequest) {
   const hit = cache.get(key);
   if (hit) return NextResponse.json(hit);
 
+  const xaiKey = process.env.XAI_API_KEY;
   const geminiKey = process.env.GEMINI_API_KEY;
   const openaiKey = process.env.OPENAI_API_KEY;
-  if (!geminiKey && !openaiKey) {
+  if (!xaiKey && !geminiKey && !openaiKey) {
     return NextResponse.json(
-      { error: "Server translation key not configured. Use Chrome for on-device translation or set GEMINI_API_KEY / OPENAI_API_KEY." },
+      { error: "Server translation key not configured. Use Chrome for on-device translation or set XAI_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY." },
       { status: 503 },
     );
   }
 
   try {
-    const result = geminiKey
-      ? await translateWithGemini(geminiKey, LANG_NAMES[lang], title, html)
-      : await translateWithOpenAI(openaiKey!, LANG_NAMES[lang], title, html);
+    const result = xaiKey
+      ? await translateWithChatAPI("https://api.x.ai/v1/chat/completions", xaiKey, "grok-3-mini", LANG_NAMES[lang], title, html)
+      : geminiKey
+        ? await translateWithGemini(geminiKey, LANG_NAMES[lang], title, html)
+        : await translateWithChatAPI("https://api.openai.com/v1/chat/completions", openaiKey!, "gpt-4o-mini", LANG_NAMES[lang], title, html);
     if (!result?.html) throw new Error("Empty translation");
     cache.set(key, result);
     return NextResponse.json(result);
