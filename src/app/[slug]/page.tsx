@@ -339,7 +339,7 @@ async function Article({ post }: { post: Post }) {
             </div>
 
             <div className="article-main min-w-0">
-              {!gated && <ArticleAudioPlayer title={post.title} readingTime={post.reading_time} targetId="article-body" />}
+              {!gated && <ArticleAudioPlayer slug={post.slug} readingTime={post.reading_time} />}
               {!gated && !isWeekly && post.reading_time >= 4 && headings.length >= 3 && (
                 <div className="xl:hidden">
                   <Toc headings={headings} />
