@@ -29,7 +29,7 @@ export async function VideoShelf() {
   if (videos.length === 0) return null;
 
   return (
-    <section className="page-container mt-24 md:mt-32" aria-labelledby="watch">
+    <section className="page-container mt-14 md:mt-20" aria-labelledby="watch">
       <SectionHeader eyebrow="EtherWorld on YouTube" title="Watch & listen" href={SOCIAL.youtube} linkLabel="View channel" />
       <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {videos.map((v) => (

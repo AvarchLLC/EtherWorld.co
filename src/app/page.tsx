@@ -90,12 +90,12 @@ export default async function HomePage() {
       )}
 
       {/* ─────────────── Latest (bento) + Trending */}
-      <section className="page-container mt-20 md:mt-28">
+      <section className="page-container mt-14 md:mt-16">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-8">
             <SectionHeader eyebrow="Fresh off the wire" title="Latest" href="/tag/news/" />
             {feature && <FeatureCard post={feature} />}
-            <div className="mt-12 grid gap-x-7 gap-y-12 border-t border-line pt-12 sm:grid-cols-2">
+            <div className="mt-8 grid gap-x-7 gap-y-10 border-t border-line pt-8 sm:grid-cols-2">
               {latestRest.map((p) => (
                 <StoryCard key={p.id} post={p} excerpt={false} />
               ))}
@@ -127,7 +127,7 @@ export default async function HomePage() {
       </section>
 
       {/* ─────────────── Upgrade tracker */}
-      <section className="relative mt-24 overflow-hidden border-y border-line bg-surface py-16 md:mt-32 md:py-20">
+      <section className="relative mt-14 overflow-hidden border-y border-line bg-surface py-12 md:mt-20 md:py-14">
         <div aria-hidden className="glow-top pointer-events-none absolute inset-0 opacity-70" />
         <div className="page-container relative">
           <SectionHeader eyebrow="Roadmap" title="Ethereum upgrades" href="/tag/upgrade/" linkLabel="All upgrades" />
@@ -161,7 +161,7 @@ export default async function HomePage() {
       </section>
 
       {/* ─────────────── Protocol & governance */}
-      <section className="page-container mt-24 md:mt-32">
+      <section className="page-container mt-14 md:mt-20">
         <SectionHeader eyebrow="Core development" title="Protocol & governance" href="/tag/acd/" linkLabel="All Core Devs" />
         <div className="grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {protocol.posts.map((p) => (
@@ -172,7 +172,7 @@ export default async function HomePage() {
 
       {/* ─────────────── Weekly */}
       {featuredEdition && (
-        <section className="weekly-band mt-24 py-16 md:mt-32 md:py-20">
+        <section className="weekly-band mt-14 py-12 md:mt-20 md:py-14">
           <div className="page-container">
             <SectionHeader tone="band" eyebrow="Every week" title="EtherWorld Weekly" href="/tag/weekly/" linkLabel="All editions" />
             <div className="grid items-center gap-10 lg:grid-cols-12">
@@ -204,8 +204,8 @@ export default async function HomePage() {
       )}
 
       {/* ─────────────── Technology / Ecosystem */}
-      <section className="page-container mt-24 md:mt-32">
-        <div className="grid gap-16 lg:grid-cols-2 lg:gap-20">
+      <section className="page-container mt-14 md:mt-20">
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <SectionHeader eyebrow="Research & analysis" title="Technology" href="/tag/technology/" />
             <div className="divide-y divide-line">
@@ -228,7 +228,7 @@ export default async function HomePage() {
       <VideoShelf />
 
       {/* ─────────────── Topics */}
-      <section className="page-container mt-24 md:mt-32">
+      <section className="page-container mt-14 md:mt-20">
         <SectionHeader eyebrow="Explore" title="Browse by topic" />
         <ul className="flex flex-wrap gap-2.5">
           {topics.map((t) => (

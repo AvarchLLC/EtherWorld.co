@@ -10,10 +10,10 @@ export async function Footer() {
   const columns = groupNavigation(settings.secondary_navigation).filter((g) => g.children.length > 0);
 
   return (
-    <footer className="mt-28 border-t border-line bg-surface">
+    <footer className="mt-20 border-t border-line bg-surface">
       {/* Newsletter card floats over the seam between page and footer */}
       <div className="page-container">
-        <section className="weekly-band relative -mt-16 overflow-hidden rounded-3xl px-6 py-12 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.6)] ring-1 ring-white/10 sm:px-12 md:py-16">
+        <section className="weekly-band relative -mt-14 overflow-hidden rounded-3xl px-6 py-10 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.6)] ring-1 ring-white/10 sm:px-12 md:py-12">
           <span aria-hidden className="numeral pointer-events-none absolute -right-6 -top-10 hidden text-[15rem] opacity-25 md:block">Ξ</span>
           <div className="relative grid gap-8 md:grid-cols-2 md:items-center md:gap-14">
             <div>
@@ -28,7 +28,7 @@ export async function Footer() {
         </section>
       </div>
 
-      <div className="page-container py-16">
+      <div className="page-container py-12">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div>
             <Logo />
@@ -70,7 +70,7 @@ export async function Footer() {
           ))}
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} EtherWorld.co · Content is for information only and is not financial advice.</p>
           <p className="flex gap-5">
             <Link href="/disclaimer/" className="hover:text-accent-text">Disclaimer</Link>

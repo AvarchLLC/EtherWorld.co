@@ -5,7 +5,7 @@ type Props = { title: string; eyebrow?: string; href?: string; linkLabel?: strin
 export function SectionHeader({ title, eyebrow, href, linkLabel = "View all", tone = "paper" }: Props) {
   const band = tone === "band";
   return (
-    <div className="mb-8">
+    <div className="mb-6">
       <div className="flex items-end justify-between gap-4">
         <div>
           {eyebrow && (
@@ -27,7 +27,7 @@ export function SectionHeader({ title, eyebrow, href, linkLabel = "View all", to
           </SmartLink>
         )}
       </div>
-      <div className={`mt-5 h-px ${band ? "bg-white/15" : "rule-gold"}`} />
+      <div className={`mt-4 h-px ${band ? "bg-white/15" : "rule-gold"}`} />
     </div>
   );
 }
