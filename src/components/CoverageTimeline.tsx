@@ -10,7 +10,7 @@ export function CoverageTimeline({ posts }: { posts: Post[] }) {
       {posts.map((p) => (
         <li key={p.id} className="story relative pb-10 last:pb-0">
           <span aria-hidden className="absolute -left-[calc(2rem+4.5px)] top-1.5 size-[9px] rounded-full bg-hi ring-4 ring-paper sm:-left-[calc(2.5rem+4.5px)]" />
-          <time dateTime={p.published_at} className="block text-[0.72rem] font-bold uppercase tracking-[0.1em] text-muted">
+          <time dateTime={p.published_at} className="block text-[0.72rem] font-semibold tracking-[0.04em] text-muted">
             {formatDate(p.published_at)}
           </time>
           <h3 className="story-title mt-1.5 font-display text-[1.15rem] font-semibold leading-snug text-ink transition-colors">

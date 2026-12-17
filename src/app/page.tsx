@@ -6,7 +6,7 @@ import { StartHere } from "@/components/StartHere";
 import { TodayStrip } from "@/components/TodayStrip";
 import { VideoShelf } from "@/components/VideoShelf";
 import { FeatureCard, RankRow, StoryCard, StoryRow, WeeklyCard } from "@/components/Stories";
-import { compactNumber, formatDate, formatDateLong, readingLabel } from "@/lib/format";
+import { compactNumber, formatDate, readingLabel, shortAuthorName } from "@/lib/format";
 import { STARTER_READ_SLUGS } from "@/lib/starterReads";
 import { UPGRADES } from "@/lib/upgrades";
 import { getPosts, getStarterReads, getTag, getTags, kickerTag } from "@/lib/ghost";
@@ -26,8 +26,8 @@ function toSlide(p: Post): HeroSlide {
     excerpt: p.custom_excerpt ?? p.excerpt,
     image: p.feature_image,
     kicker: k ? { name: k.name, slug: k.slug } : undefined,
-    author: p.authors?.[0]?.name,
-    date: formatDateLong(p.published_at),
+    author: p.authors?.[0]?.name ? shortAuthorName(p.authors[0].name) : undefined,
+    date: formatDate(p.published_at),
     reading: Number.isFinite(p.reading_time) ? readingLabel(p.reading_time) : undefined,
   };
 }
@@ -54,7 +54,7 @@ export default async function HomePage() {
   ]);
 
   const tagBySlug = new Map<string, Tag>(upgradeTags.flatMap((t) => (t ? [[t.slug, t] as const] : [])));
-  const topics = tags.filter((t) => !["latest", "news"].includes(t.slug)).slice(0, 30);
+  const topics = tags.filter((t) => !["latest", "news", "crypto-news"].includes(t.slug) && (t.count?.posts ?? 0) >= 5).slice(0, 30);
   const [featuredEdition, ...pastEditions] = weekly.posts;
   const [feature, ...latestRest] = latest.posts;
   const edition = featuredEdition ? /edition\s+(\d+)/i.exec(featuredEdition.title)?.[1] : undefined;
@@ -183,7 +183,7 @@ export default async function HomePage() {
                       {edition}
                     </span>
                   )}
-                  <p className="pb-2 text-xs font-bold uppercase tracking-[0.16em] text-[#e6c08a]">Latest edition · {formatDate(featuredEdition.published_at)}</p>
+                  <p className="pb-2 text-xs font-bold tracking-[0.12em] text-[#e6c08a]"><span className="uppercase tracking-[0.16em]">Latest edition</span> · {formatDate(featuredEdition.published_at)}</p>
                 </div>
                 <h3 className="mt-6 font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-white md:text-[2.5rem]">
                   <Link href={`/${featuredEdition.slug}/`} className="after:absolute after:inset-0 hover:text-[#e6c08a]">

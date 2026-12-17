@@ -35,7 +35,7 @@ export async function VideoShelf() {
         {videos.map((v) => (
           <a key={v.id} href={v.url} target="_blank" rel="noopener noreferrer" className="story group block">
             <div className="frame story-media relative aspect-video">
-              <Cover src={v.thumbnail} alt="" sizes="(min-width:1024px) 22vw, (min-width:640px) 45vw, 92vw" />
+              <Cover src={v.thumbnail} alt={v.title} sizes="(min-width:1024px) 22vw, (min-width:640px) 45vw, 92vw" />
               <PlayBadge />
             </div>
             <h3 className="story-title mt-3 font-display text-[1.02rem] font-semibold leading-snug text-ink transition-colors">{v.title}</h3>

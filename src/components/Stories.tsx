@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { kickerTag } from "@/lib/ghost";
-import { formatDate, readingLabel } from "@/lib/format";
+import { formatDate, readingLabel, shortAuthorName } from "@/lib/format";
 import type { Post } from "@/lib/types";
 import { Cover } from "./Cover";
 
@@ -31,16 +31,14 @@ function Lock() {
 function Meta({ post, showReading = true }: { post: Post; showReading?: boolean }) {
   const author = post.authors?.[0];
   return (
-    <p className="text-[0.78rem] text-muted">
-      {author && <span className="font-semibold text-ink-2">{author.name}</span>}
-      {author && <span aria-hidden> · </span>}
-      <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>
+    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.78rem] text-muted">
+      {author && <span className="font-semibold text-ink-2">{shortAuthorName(author.name)}</span>}
+      <time dateTime={post.published_at} className={`whitespace-nowrap ${author ? "before:mr-1.5 before:content-['·']" : ""}`}>
+        {formatDate(post.published_at)}
+      </time>
       {/* Ghost omits reading_time from HTML-less list queries, so only show it when present. */}
       {showReading && Number.isFinite(post.reading_time) && (
-        <>
-          <span aria-hidden> · </span>
-          {readingLabel(post.reading_time)}
-        </>
+        <span className="whitespace-nowrap before:mr-1.5 before:content-['·']">{readingLabel(post.reading_time)}</span>
       )}
       {post.visibility !== "public" && <Lock />}
     </p>
@@ -67,7 +65,7 @@ export function StoryCard({ post, priority = false, excerpt = true }: { post: Po
     <article className="story relative flex flex-col">
       <div className="frame story-media aspect-video">
         {post.featured && <Star />}
-        <Cover src={post.feature_image} alt={post.feature_image_alt ?? ""} priority={priority} sizes="(min-width:1024px) 26vw, (min-width:640px) 45vw, 92vw" />
+        <Cover src={post.feature_image} alt={post.feature_image_alt || post.title} priority={priority} sizes="(min-width:1024px) 26vw, (min-width:640px) 45vw, 92vw" />
       </div>
       <div className="mt-4 flex flex-1 flex-col gap-2">
         <Kicker post={post} />
@@ -91,7 +89,7 @@ export function FeatureCard({ post }: { post: Post }) {
     <article className="story relative grid items-center gap-6 md:grid-cols-[1.25fr_1fr] md:gap-8">
       <div className="frame story-media aspect-video">
         {post.featured && <Star />}
-        <Cover src={post.feature_image} alt={post.feature_image_alt ?? ""} priority sizes="(min-width:1024px) 40vw, 100vw" />
+        <Cover src={post.feature_image} alt={post.feature_image_alt || post.title} priority sizes="(min-width:1024px) 40vw, 100vw" />
       </div>
       <div className="flex flex-col gap-3">
         <Kicker post={post} />
@@ -122,7 +120,7 @@ export function StoryRow({ post }: { post: Post }) {
       </div>
       {post.feature_image && (
         <div className="frame story-media aspect-video w-28 shrink-0 !rounded-lg sm:w-32">
-          <Cover src={post.feature_image} alt="" sizes="128px" />
+          <Cover src={post.feature_image} alt={post.feature_image_alt || post.title} sizes="128px" />
         </div>
       )}
     </article>
@@ -161,7 +159,7 @@ export function WeeklyCard({ post }: { post: Post }) {
             {post.title.replace(/^EtherWorld Weekly\s*[-–—]?\s*(?:Edition\s+)?/i, "Edition ")}
           </Link>
         </h3>
-        <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-white/60">
+        <p className="mt-1 text-xs font-semibold text-white/60">
           <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>
         </p>
       </div>

@@ -47,7 +47,7 @@ export function MobileNav({ groups }: { groups: NavGroup[] }) {
       {/* Portalled to <body>: the sticky header's backdrop-filter would otherwise become the containing block for this fixed panel. */}
       {open &&
         createPortal(
-        <div id="mobile-nav" className="fixed inset-x-0 top-16 bottom-0 z-50 overflow-y-auto bg-paper px-4 pb-16 pt-4">
+        <div id="mobile-nav" className="fixed inset-x-0 top-16 bottom-0 z-50 flex flex-col justify-between overflow-y-auto bg-paper px-4 pb-6 pt-4">
           <nav aria-label="Mobile" onClick={close}>
             <ul className="divide-y divide-line">
               {groups.map((g) => (
@@ -79,7 +79,7 @@ export function MobileNav({ groups }: { groups: NavGroup[] }) {
               ))}
             </ul>
           </nav>
-          <div className="mt-6 grid gap-3" onClick={close}>
+          <div className="mt-auto grid gap-3 pt-6" onClick={close}>
             <button type="button" onClick={() => openAuthModal("subscribe")} className="btn btn-primary w-full py-3.5">
               Subscribe to the newsletter
             </button>

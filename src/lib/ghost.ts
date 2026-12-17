@@ -153,6 +153,21 @@ export async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
 
 /* ------------------------------------------------------------- tags/authors */
 
+const TAG_DISPLAY_OVERRIDES: Record<string, string> = {
+  hegota: "Hegotá",
+  bulletin: "Bulletin",
+  coinbase: "Coinbase",
+  "ethereum-2": "Ethereum 2.0",
+  ethereum20: "Ethereum 2.0",
+};
+
+function normalizeTag(tag: Tag): Tag {
+  const override = TAG_DISPLAY_OVERRIDES[tag.slug];
+  if (override) return { ...tag, name: override };
+  if (tag.name === "Ethereum2.0") return { ...tag, name: "Ethereum 2.0" };
+  return tag;
+}
+
 /** The 100 most-used public tags (Ghost's page-size cap) — plenty for navigation and topic chips. */
 export async function getTags(): Promise<Tag[]> {
   const data = await ghostFetch<{ tags: Tag[] }>(
@@ -160,7 +175,7 @@ export async function getTags(): Promise<Tag[]> {
     { limit: 100, include: "count.posts", order: "count.posts desc" },
     { tag: CACHE_TAGS.tags, revalidate: 1800 },
   );
-  return (data?.tags ?? []).filter((t) => t.visibility === "public" && (t.count?.posts ?? 0) > 0);
+  return (data?.tags ?? []).filter((t) => t.visibility === "public" && (t.count?.posts ?? 0) > 0).map(normalizeTag);
 }
 
 /** Every public tag that has at least one post — used by the sitemap. */
@@ -181,7 +196,7 @@ export async function getTag(slug: string): Promise<Tag | null> {
     { tag: CACHE_TAGS.tags, revalidate: 1800 },
   );
   const tag = data?.tags[0];
-  return tag && tag.visibility === "public" ? tag : null;
+  return tag && tag.visibility === "public" ? normalizeTag(tag) : null;
 }
 
 export async function getAuthor(slug: string): Promise<Author | null> {

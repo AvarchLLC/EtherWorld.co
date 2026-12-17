@@ -12,7 +12,7 @@ export function StartHere({ posts }: { posts: Post[] }) {
   if (posts.length === 0) return null;
 
   return (
-    <section className="page-container mt-14 md:mt-20" aria-labelledby="start-here">
+    <section className="page-container mt-8 md:mt-10" aria-labelledby="start-here">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-accent-text">

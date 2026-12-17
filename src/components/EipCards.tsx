@@ -57,7 +57,7 @@ export function EipPanel({
         </h2>
         <span className="text-xs text-muted">{caption}</span>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 [&>*:last-child:nth-child(odd)]:sm:col-span-2">
         {eips.map((e) => (
           <EipCard key={`${e.kind}-${e.number}`} eip={e} />
         ))}

@@ -37,7 +37,6 @@ function Dropdown({
   onClose: () => void;
 }) {
   const wide = group.children.length > 8;
-  const href = group.url ?? group.children[0]?.url ?? "/";
 
   return (
     <div
@@ -48,17 +47,31 @@ function Dropdown({
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onClose();
       }}
     >
-      <SmartLink
-        href={href}
-        onClick={onClose}
-        aria-expanded={open}
-        className={`flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.93rem] font-semibold transition-colors hover:bg-surface hover:text-accent-text ${
-          open ? "bg-surface text-accent-text" : "text-ink-2"
-        }`}
-      >
-        {group.label}
-        <Chevron open={open} />
-      </SmartLink>
+      {group.url ? (
+        <SmartLink
+          href={group.url}
+          onClick={onClose}
+          aria-expanded={open}
+          className={`flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.93rem] font-semibold transition-colors hover:bg-surface hover:text-accent-text ${
+            open ? "bg-surface text-accent-text" : "text-ink-2"
+          }`}
+        >
+          {group.label}
+          <Chevron open={open} />
+        </SmartLink>
+      ) : (
+        <button
+          type="button"
+          onClick={() => (open ? onClose() : onOpen())}
+          aria-expanded={open}
+          className={`flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.93rem] font-semibold transition-colors hover:bg-surface hover:text-accent-text ${
+            open ? "bg-surface text-accent-text" : "text-ink-2"
+          }`}
+        >
+          {group.label}
+          <Chevron open={open} />
+        </button>
+      )}
 
       {open && (
         <div

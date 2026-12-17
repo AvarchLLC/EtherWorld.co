@@ -5,9 +5,39 @@ import { Logo } from "./Logo";
 import { NewsletterForm } from "./NewsletterForm";
 import { SmartLink } from "./SmartLink";
 
+const UPGRADE_ORDER = ["hegota", "glamsterdam", "fusaka", "pectra"];
+
+function normalizeFooterColumns(columns: ReturnType<typeof groupNavigation>) {
+  return columns.map((col) => {
+    const children = col.children.map((c) => {
+      let label = c.label;
+      let url = c.url;
+      if (label === "Twitter") label = "X";
+      if (url === "/privacy/" || url === "/privacy") url = "/privacy-policy/";
+      if (url === "/pr/" && label === "Press Release") label = "Press Guidelines";
+      const upgradeMatch = /^\/(?:tag|upgrade)\/(pectra|fusaka|glamsterdam|hegota)\/?$/i.exec(url);
+      if (upgradeMatch) {
+        const slug = upgradeMatch[1].toLowerCase();
+        url = `/upgrade/${slug}/`;
+        if (slug === "hegota") label = "Hegotá";
+      }
+      return { label, url };
+    });
+
+    if (/upgrade/i.test(col.label)) {
+      children.sort((a, b) => {
+        const ia = UPGRADE_ORDER.findIndex((s) => a.url.includes(`/upgrade/${s}/`));
+        const ib = UPGRADE_ORDER.findIndex((s) => b.url.includes(`/upgrade/${s}/`));
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+    }
+    return { ...col, children };
+  });
+}
+
 export async function Footer() {
   const settings = await getSettings();
-  const columns = groupNavigation(settings.secondary_navigation).filter((g) => g.children.length > 0);
+  const columns = normalizeFooterColumns(groupNavigation(settings.secondary_navigation).filter((g) => g.children.length > 0));
 
   return (
     <footer className="mt-20 border-t border-line bg-surface">
@@ -37,7 +67,7 @@ export async function Footer() {
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {[
-                ["X / Twitter", SOCIAL.twitter],
+                ["X", SOCIAL.twitter],
                 ["YouTube", SOCIAL.youtube],
                 ["LinkedIn", SOCIAL.linkedin],
               ].map(([label, href]) => (

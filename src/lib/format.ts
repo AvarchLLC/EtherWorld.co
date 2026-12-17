@@ -11,6 +11,11 @@ export function readingLabel(minutes: number): string {
   return `${Math.max(1, Math.round(minutes))} min read`;
 }
 
+/** Strip trailing ENS handle parentheticals like "(name.eth)" for compact card bylines. */
+export function shortAuthorName(name: string): string {
+  return name.replace(/\s*\([^)]*\.eth\)\s*$/i, "").trim();
+}
+
 export function compactNumber(n: number): string {
   return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 }
