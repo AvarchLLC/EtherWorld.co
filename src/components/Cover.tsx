@@ -24,7 +24,7 @@ export function Cover({ src, alt, sizes, priority = false, className = "" }: Pro
 
   if (!canOptimize(src)) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} className={`absolute inset-0 h-full w-full object-cover ${className}`} />;
+    return <img src={src} alt={alt} width={1200} height={675} loading={priority ? "eager" : "lazy"} decoding="async" className={`absolute inset-0 h-full w-full object-cover ${className}`} />;
   }
 
   return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={`object-cover ${className}`} />;

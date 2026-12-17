@@ -256,7 +256,7 @@
     position: relative;
     overflow: hidden;
     border-radius: 0.9rem;
-    background: var(--surface);
+    background: var(--surface-2);
     box-shadow: 0 0 0 1px var(--line);
     transition: box-shadow 0.3s, transform 0.3s;
   }
@@ -416,6 +416,7 @@
   .hero-copy,
   .hero-img {
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
     transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
@@ -428,6 +429,7 @@
   .hero-copy[data-active="true"],
   .hero-img[data-active="true"] {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
     transform: none;
   }
@@ -699,6 +701,55 @@
 }
 .prose-ew .kg-embed-card iframe {
   max-width: 100%;
+}
+.prose-ew .kg-embed-card:has(> blockquote.twitter-tweet):not([data-tweet-fallback="true"]) {
+  position: relative;
+  min-height: 18rem;
+  margin-block: 1.75rem;
+  justify-content: center;
+  border-radius: 0.9rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.prose-ew .kg-embed-card:has(> blockquote.twitter-tweet):not([data-tweet-fallback="true"])::before {
+  content: "Loading post from X…";
+  font-family: var(--ff-ui);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.prose-ew .kg-embed-card:has(.twitter-tweet-rendered) {
+  min-height: 0;
+  border: none;
+  background: transparent;
+}
+.prose-ew .kg-embed-card:has(.twitter-tweet-rendered)::before {
+  display: none;
+}
+.prose-ew .kg-embed-card:not([data-tweet-fallback="true"]) > blockquote.twitter-tweet {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.prose-ew blockquote.twitter-tweet {
+  width: min(100%, 34rem);
+  margin: 1.75rem auto;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  padding: 1.25rem 1.35rem;
+  font-style: normal;
+  font-family: var(--ff-ui);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.prose-ew blockquote.twitter-tweet p {
+  margin-bottom: 0.75rem;
 }
 .prose-ew .kg-video-card,
 .prose-ew .kg-audio-card,

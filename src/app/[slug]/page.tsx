@@ -21,6 +21,7 @@ import { SponsorCard } from "@/components/SponsorCard";
 import { StoryCard } from "@/components/Stories";
 import { Toc } from "@/components/Toc";
 import { TocSidebar } from "@/components/TocSidebar";
+import { TweetEmbedLayer } from "@/components/TweetEmbedLayer";
 import { WeeklyMasthead } from "@/components/WeeklyMasthead";
 import { WeeklySectionNav } from "@/components/WeeklySectionNav";
 import { WeeklySectionPills } from "@/components/WeeklySectionPills";
@@ -105,15 +106,79 @@ export default async function EntryPage({ params }: Props) {
 
 /* ------------------------------------------------------------ static pages */
 
+function BrandAssetsFallback() {
+  const swatches = [
+    { name: "Obsidian Ground", hex: "#0F0C09", role: "Primary dark canvas" },
+    { name: "Ether Crimson", hex: "#8B1E2D", role: "Primary brand accent" },
+    { name: "Editorial Bronze", hex: "#9A7448", role: "Hairlines & numeral strokes" },
+    { name: "Warm Gold", hex: "#DCB27A", role: "Highlights & interactive focus" },
+  ];
+
+  return (
+    <div className="mx-auto mt-10 max-w-3xl space-y-10">
+      <p className="text-center text-[1.05rem] leading-relaxed text-ink-2">
+        Official EtherWorld.Co brand mark, wordmark lockups, and editorial palette for press, partners, and event listings.
+      </p>
+
+      <section className="grid gap-5 sm:grid-cols-2">
+        <div className="flex flex-col items-center justify-between gap-5 rounded-2xl border border-line bg-[#0F0C09] p-8 text-[#F5EFE6]">
+          <div className="flex items-center gap-3">
+            <img src="/brand/mark.png" alt="EtherWorld mark" width={48} height={48} className="size-12 rounded-full" />
+            <span className="font-display text-2xl font-semibold tracking-tight">EtherWorld.Co</span>
+          </div>
+          <a href="/brand/mark.png" download="etherworld-mark.png" className="btn btn-ghost !border-white/20 !text-[#F5EFE6] text-xs">
+            Download mark (PNG)
+          </a>
+        </div>
+
+        <div className="flex flex-col items-center justify-between gap-5 rounded-2xl border border-line bg-[#FAF7F2] p-8 text-[#1C1409]">
+          <div className="flex items-center gap-3">
+            <img src="/brand/mark.png" alt="EtherWorld mark" width={48} height={48} className="size-12 rounded-full" />
+            <span className="font-display text-2xl font-semibold tracking-tight">EtherWorld.Co</span>
+          </div>
+          <span className="text-xs font-medium text-[#6B5A45]">Light background lockup</span>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-display text-2xl font-semibold text-ink">Color palette</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {swatches.map((s) => (
+            <div key={s.hex} className="flex items-center gap-4 rounded-xl border border-line bg-surface p-3.5">
+              <span className="size-11 shrink-0 rounded-lg border border-white/10" style={{ backgroundColor: s.hex }} aria-hidden />
+              <div>
+                <p className="text-sm font-semibold text-ink">{s.name}</p>
+                <p className="font-mono text-xs text-muted">{s.hex} · {s.role}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-surface p-6 text-sm leading-relaxed text-ink-2">
+        <h2 className="font-display text-xl font-semibold text-ink">Usage & press inquiries</h2>
+        <p className="mt-2">
+          Please keep clear space around the EtherWorld mark and do not alter its proportions or colors. For high-resolution vector files or press questions, contact{" "}
+          <a href="mailto:team@etherworld.co" className="font-semibold text-accent-text hover:underline">
+            team@etherworld.co
+          </a>
+          .
+        </p>
+      </section>
+    </div>
+  );
+}
+
 function StaticPage({ page }: { page: Post }) {
   const { html } = processArticleHtml(page.html ?? "");
+  const isEmptyBrand = page.slug === "brand" && html.trim().length === 0;
   return (
     <div className="article-shell page-container py-12 md:py-16">
       <header className="mx-auto max-w-3xl text-center">
         <h1 className="font-display text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-ink md:text-6xl">{page.title}</h1>
         {page.custom_excerpt && <p className="mt-5 font-display text-xl italic leading-relaxed text-ink-2">{page.custom_excerpt}</p>}
       </header>
-      <div className="mt-12 prose-ew" dangerouslySetInnerHTML={{ __html: html }} />
+      {isEmptyBrand ? <BrandAssetsFallback /> : <div className="mt-12 prose-ew" dangerouslySetInnerHTML={{ __html: html }} />}
     </div>
   );
 }
@@ -306,6 +371,7 @@ async function Article({ post }: { post: Post }) {
               </div>
 
               {settings.comments_enabled !== "off" && <Comments key={post.id} slug={post.slug} />}
+              <TweetEmbedLayer />
             </div>
 
             <aside aria-label="Article extras" className="article-aside mt-16 xl:mt-0">

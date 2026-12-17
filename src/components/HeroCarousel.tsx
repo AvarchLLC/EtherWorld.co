@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ViewTransition } from "react";
 import { Cover } from "./Cover";
 
@@ -29,6 +29,16 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const [playing, setPlaying] = useState(true);
   const [hovering, setHovering] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tablistRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const list = tablistRef.current;
+    const tab = tabs.current[index];
+    if (!list || !tab) return;
+    if (list.scrollWidth <= list.clientWidth) return;
+    const targetLeft = tab.offsetLeft - 16;
+    list.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+  }, [index]);
 
   const go = (i: number) => setIndex((i + slides.length) % slides.length);
   const running = playing && !hovering && slides.length > 1;
@@ -169,7 +179,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
               </div>
             </div>
 
-            <div role="tablist" aria-label="Choose a story" onKeyDown={onKeyDown} className="sidebar-scroll -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
+            <div ref={tablistRef} role="tablist" aria-label="Choose a story" onKeyDown={onKeyDown} className="sidebar-scroll -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pr-6 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 sm:pr-8 lg:mx-0 lg:scroll-px-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
               {slides.map((s, i) => {
                 const active = i === index;
                 return (
@@ -185,7 +195,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
                     aria-controls={`hero-panel-${i}`}
                     tabIndex={active ? 0 : -1}
                     onClick={() => go(i)}
-                    className="hero-tab min-w-[16rem] snap-start lg:min-w-0"
+                    className="hero-tab min-w-[15rem] sm:min-w-[16rem] snap-start lg:min-w-0"
                   >
                     <span className="flex items-start gap-2.5">
                       <span className="relative aspect-video w-[4.6rem] shrink-0 overflow-hidden rounded-md bg-surface-2">
