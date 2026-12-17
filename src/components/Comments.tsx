@@ -116,7 +116,7 @@ export function Comments({ slug }: { slug: string }) {
   }
 
   return (
-    <section aria-label="Comments" className="mx-auto mt-12 max-w-[44rem] rounded-2xl border border-line bg-surface p-6 sm:p-8">
+    <section aria-label="Comments" className="mx-auto mt-8 max-w-[44rem] rounded-2xl border border-line bg-surface p-6 sm:p-8">
       <div className="flex items-baseline justify-between border-b border-line pb-4">
         <div>
           <p className="kicker text-xs">Discussion</p>

@@ -243,7 +243,7 @@ async function Article({ post }: { post: Post }) {
 
         {/* Hero image */}
         {post.feature_image && (
-          <figure className="page-container mt-10 md:mt-14">
+          <figure className="page-container mt-8 md:mt-10">
             <div className="hero-frame mx-auto max-w-5xl">
               {/* Matches the name given to this post's thumbnail in HeroCarousel.tsx — the browser morphs one
                   into the other when navigating from a still-prefetched hero slide. */}
@@ -261,7 +261,7 @@ async function Article({ post }: { post: Post }) {
         )}
 
         {/* Body: share rail | reading column | sticky sidebar (xl+); single column below */}
-        <div className="page-container mt-12 md:mt-16">
+        <div className="page-container mt-10 md:mt-12">
           <div className="article-grid">
             <div className="article-rail hidden xl:block">
               <div className="sticky top-28 flex flex-col items-center gap-8">
@@ -288,7 +288,7 @@ async function Article({ post }: { post: Post }) {
 
               <EipPanel eips={eipMetas} />
 
-              <div className="mt-14 space-y-8 border-t border-line pt-8">
+              <div className="mt-10 space-y-6 border-t border-line pt-6">
                 {tags.length > 0 && (
                   <ul className="flex flex-wrap gap-2">
                     {tags.map((t) => (
@@ -300,7 +300,6 @@ async function Article({ post }: { post: Post }) {
                     ))}
                   </ul>
                 )}
-                <ShareBar url={url} title={post.title} variant="footer" />
                 {post.authors?.map((a) => (
                   <AuthorCard key={a.id} author={a} />
                 ))}
