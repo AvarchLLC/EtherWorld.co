@@ -187,7 +187,7 @@ export default async function HomePage() {
                 </div>
                 <h3 className="mt-6 font-display text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-white md:text-[2.5rem]">
                   <Link href={`/${featuredEdition.slug}/`} className="after:absolute after:inset-0 hover:text-[#e6c08a]">
-                    {featuredEdition.title.replace(/^EtherWorld Weekly\s*-\s*/i, "This week in Ethereum · Edition ")}
+                    {featuredEdition.title.replace(/^EtherWorld Weekly\s*[-–—]?\s*(?:Edition\s+)?/i, "This week in Ethereum · Edition ")}
                   </Link>
                 </h3>
                 <p className="clamp-3 mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/75">{featuredEdition.custom_excerpt ?? featuredEdition.excerpt}</p>

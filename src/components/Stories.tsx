@@ -158,7 +158,7 @@ export function WeeklyCard({ post }: { post: Post }) {
       <div className="min-w-0">
         <h3 className="story-title font-display text-lg font-semibold leading-snug text-white">
           <Link href={`/${post.slug}/`} className="after:absolute after:inset-0">
-            {post.title.replace(/^EtherWorld Weekly\s*-\s*/i, "Edition ")}
+            {post.title.replace(/^EtherWorld Weekly\s*[-–—]?\s*(?:Edition\s+)?/i, "Edition ")}
           </Link>
         </h3>
         <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-white/60">
