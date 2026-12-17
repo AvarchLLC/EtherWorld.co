@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { ArticleTranslator } from "@/components/ArticleTranslator";
 import { AuthorCard } from "@/components/AuthorCard";
 import { BookmarkButton } from "@/components/BookmarkButton";
+import { CodeCopyLayer } from "@/components/CodeCopyLayer";
 import { Comments } from "@/components/Comments";
 import { Cover } from "@/components/Cover";
 import { EipPanel } from "@/components/EipCards";
@@ -283,6 +284,7 @@ async function Article({ post }: { post: Post }) {
                 <div id="article-body" className={`prose-ew ${edition ? "weekly-prose" : ""}`} dangerouslySetInnerHTML={{ __html: html }} />
               )}
               {!gated && <EipHoverLayer eips={eipMetas} />}
+              {!gated && <CodeCopyLayer />}
 
               <EipPanel eips={eipMetas} />
 
