@@ -212,6 +212,12 @@
   .ew-ad-wrap:has(ins[data-ad-status="unfilled"]) {
     display: none;
   }
+  /* Suppress AdSense Auto-ads sticky bottom anchors & auto-injected overlays so only intentional slots render. */
+  .google-auto-placed,
+  ins.adsbygoogle[data-anchor-status],
+  ins.adsbygoogle[data-anchor-shown] {
+    display: none !important;
+  }
 
   /* ── buttons */
   .btn {
