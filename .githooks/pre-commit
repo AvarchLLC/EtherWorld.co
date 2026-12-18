@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Skip during merge/rebase/cherry-pick or if SKIP_VERSION_BUMP=1
+if [ "${SKIP_VERSION_BUMP:-0}" = "1" ] || [ -f .git/MERGE_HEAD ] || [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+  exit 0
+fi
+
+# Only bump if there are staged changes
+if git diff --cached --quiet; then
+  exit 0
+fi
+
+CURRENT=$(tr -d '[:space:]' < VERSION)
+IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+NEXT="${MAJOR}.${MINOR}.$((PATCH + 1))"
+
+printf '%s\n' "$NEXT" > VERSION
+
+node -e "
+const fs = require('fs');
+const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+pkg.version = '$NEXT';
+fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+"
+
+git add VERSION package.json
