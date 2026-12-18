@@ -1,0 +1,89 @@
+name: Deploy EtherWorld.co to Production
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: etherworld-web-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: "!contains(github.event.head_commit.message, '[skip ci]') && github.actor != 'github-actions[bot]'"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Notify Deployment Start
+        if: ${{ env.DISCORD_WEBHOOK != '' }}
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        uses: tsickert/discord-webhook@v7.0.0
+        with:
+          webhook-url: ${{ env.DISCORD_WEBHOOK }}
+          embed-title: "EtherWorld.co Deploy Started"
+          embed-description: |
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+          embed-color: 16776960
+          embed-footer-text: "GitHub Actions Deployment"
+          embed-timestamp: ${{ github.event.head_commit.timestamp }}
+
+      - name: Deploy to Production Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: 22
+          timeout: 15m
+          command_timeout: 15m
+          script: |
+            set -e
+            cd /var/www/etherworld-web
+
+            if [ ! -d .git ]; then
+              echo "Initializing git remote in /var/www/etherworld-web"
+              git init
+              git remote add origin https://github.com/AvarchLLC/EtherWorld.co.git
+            fi
+
+            git fetch origin main
+            git reset --hard origin/main
+            chown -R etherworld-web:etherworld-web /var/www/etherworld-web
+
+            sudo -u etherworld-web npm ci --no-audit --no-fund
+            systemctl stop etherworld-web
+            rm -rf /var/www/etherworld-web/.next
+            set -a && source /etc/etherworld-web.env && set +a
+            sudo -E -u etherworld-web bash -c 'cd /var/www/etherworld-web && npm run build'
+            systemctl start etherworld-web
+
+            sleep 2
+            curl -sfI http://127.0.0.1:3000/ | head -n 5
+
+      - name: Notify Deployment Success
+        if: success() && env.DISCORD_WEBHOOK != ''
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        uses: tsickert/discord-webhook@v7.0.0
+        with:
+          webhook-url: ${{ env.DISCORD_WEBHOOK }}
+          embed-title: "EtherWorld.co Deployed"
+          embed-description: "Successfully built and restarted https://etherworld.co"
+          embed-color: 3066993
+          embed-footer-text: "GitHub Actions Deployment"
+
+      - name: Notify Deployment Failure
+        if: failure() && env.DISCORD_WEBHOOK != ''
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        uses: tsickert/discord-webhook@v7.0.0
+        with:
+          webhook-url: ${{ env.DISCORD_WEBHOOK }}
+          embed-title: "EtherWorld.co Deploy Failed"
+          embed-description: "Check GitHub Actions logs for ${{ github.repository }}"
+          embed-color: 15158332
+          embed-footer-text: "GitHub Actions Deployment"
