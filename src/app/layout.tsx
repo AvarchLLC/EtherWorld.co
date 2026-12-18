@@ -63,9 +63,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <AuthModal />
-        {/* Same Umami property the Ghost site used, so analytics history stays continuous. */}
-        {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && process.env.NODE_ENV === "production" && (
-          <Script strategy="lazyOnload" src="https://cloud.umami.is/script.js" data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} />
+        {/* Umami analytics (analytics.eipsinsight.com) */}
+        {process.env.NODE_ENV === "production" && (
+          <Script
+            strategy="lazyOnload"
+            src="https://analytics.eipsinsight.com/script.js"
+            data-website-id="12f24e3f-73c6-4685-bc47-2904b7b17c32"
+          />
         )}
       </body>
     </html>
