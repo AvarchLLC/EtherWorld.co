@@ -63,13 +63,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <AuthModal />
-        {/* Umami analytics (analytics.eipsinsight.com) */}
+        {/* Analytics: Umami + Google Analytics 4 */}
         {process.env.NODE_ENV === "production" && (
-          <Script
-            strategy="lazyOnload"
-            src="https://analytics.eipsinsight.com/script.js"
-            data-website-id="12f24e3f-73c6-4685-bc47-2904b7b17c32"
-          />
+          <>
+            <Script
+              strategy="lazyOnload"
+              src="https://analytics.eipsinsight.com/script.js"
+              data-website-id="12f24e3f-73c6-4685-bc47-2904b7b17c32"
+            />
+            <Script strategy="lazyOnload" src="https://www.googletagmanager.com/gtag/js?id=G-LSLZRYEW38" />
+            <Script id="ga4-init" strategy="lazyOnload">
+              {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-LSLZRYEW38');`}
+            </Script>
+          </>
         )}
       </body>
     </html>
