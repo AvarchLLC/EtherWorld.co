@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <AuthModal />
-        {/* Analytics: Umami + Google Analytics 4 */}
+        {/* Analytics & Monetization: Umami + Google Analytics 4 + AdSense */}
         {process.env.NODE_ENV === "production" && (
           <>
             <Script
@@ -78,6 +78,11 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', 'G-LSLZRYEW38');`}
             </Script>
+            <Script
+              strategy="lazyOnload"
+              crossOrigin="anonymous"
+              src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1430925999720527"
+            />
           </>
         )}
       </body>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, ViewTransition } from "react";
 import { Avatar } from "@/components/Avatar";
+import { AdSlot } from "@/components/AdSlot";
 import { ArticleAudioPlayer } from "@/components/ArticleAudioPlayer";
 import { ArticleTranslator } from "@/components/ArticleTranslator";
 import { AuthorCard } from "@/components/AuthorCard";
@@ -352,6 +353,7 @@ async function Article({ post }: { post: Post }) {
               )}
               {!gated && <EipHoverLayer eips={eipMetas} />}
               {!gated && <CodeCopyLayer />}
+              {!gated && <AdSlot variant="in-article" className="mt-10" />}
 
               <EipPanel eips={eipMetas} />
 
@@ -406,6 +408,7 @@ async function Article({ post }: { post: Post }) {
                     </ol>
                   </section>
                 )}
+                <AdSlot variant="sidebar" />
               </div>
             </aside>
           </div>

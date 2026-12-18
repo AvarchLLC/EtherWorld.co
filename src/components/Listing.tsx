@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AdSlot } from "@/components/AdSlot";
 import { Avatar } from "@/components/Avatar";
 import { EmptyState } from "@/components/EmptyState";
 import { Pagination } from "@/components/Pagination";
@@ -74,6 +75,7 @@ export async function TagListing({ slug, page }: { slug: string; page: number })
       ) : (
         <>
           <Grid posts={posts} />
+          {posts.length >= 6 && <AdSlot variant="in-feed" className="mt-12" />}
           <Pagination basePath={`/tag/${tag.slug}`} pagination={pagination} />
         </>
       )}
@@ -143,6 +145,7 @@ export async function AuthorListing({ slug, page }: { slug: string; page: number
       ) : (
         <>
           <Grid posts={posts} />
+          {posts.length >= 6 && <AdSlot variant="in-feed" className="mt-12" />}
           <Pagination basePath={`/author/${author.slug}`} pagination={pagination} />
         </>
       )}

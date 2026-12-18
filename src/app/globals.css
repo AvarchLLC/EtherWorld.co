@@ -209,6 +209,10 @@
     background: linear-gradient(90deg, var(--hi), color-mix(in srgb, var(--hi) 0%, transparent));
   }
 
+  .ew-ad-wrap:has(ins[data-ad-status="unfilled"]) {
+    display: none;
+  }
+
   /* ── buttons */
   .btn {
     display: inline-flex;
