@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getSettings, groupNavigation } from "@/lib/ghost";
-import { SOCIAL } from "@/lib/site";
 import { Logo } from "./Logo";
 import { NewsletterForm } from "./NewsletterForm";
 import { SmartLink } from "./SmartLink";
@@ -65,23 +64,6 @@ export async function Footer() {
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-ink-2">
               Independent Ethereum media since 2017: news, technology, ecosystem projects, All Core Devs summaries and EIP explainers.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              {[
-                ["X", SOCIAL.twitter],
-                ["YouTube", SOCIAL.youtube],
-                ["LinkedIn", SOCIAL.linkedin],
-              ].map(([label, href]) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-ink-2 transition-colors hover:border-hi hover:text-accent-text"
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
           </div>
 
           {columns.map((col) => (
