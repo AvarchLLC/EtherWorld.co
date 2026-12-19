@@ -13,6 +13,7 @@ import { Comments } from "@/components/Comments";
 import { Cover } from "@/components/Cover";
 import { EipPanel } from "@/components/EipCards";
 import { EipHoverLayer } from "@/components/EipHoverLayer";
+import { FreeReadPrompt } from "@/components/FreeReadPrompt";
 import { GatedContent } from "@/components/GatedContent";
 import { JsonLd } from "@/components/JsonLd";
 import { ReadingProgress } from "@/components/ReadingProgress";
@@ -376,6 +377,7 @@ async function Article({ post }: { post: Post }) {
 
               {settings.comments_enabled !== "off" && <Comments key={post.id} slug={post.slug} />}
               <TweetEmbedLayer />
+              <FreeReadPrompt slug={post.slug} />
             </div>
 
             <aside aria-label="Article extras" className="article-aside mt-16 xl:mt-0">
