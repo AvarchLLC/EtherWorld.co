@@ -55,6 +55,8 @@ jobs:
             chown -R etherworld-web:etherworld-web /var/www/etherworld-web
 
             sudo -u etherworld-web npm ci --no-audit --no-fund
+            cp /var/www/etherworld-web/deploy/etherworld-web.service /etc/systemd/system/etherworld-web.service
+            systemctl daemon-reload
             systemctl stop etherworld-web
             rm -rf /var/www/etherworld-web/.next
             set -a && source /etc/etherworld-web.env && set +a

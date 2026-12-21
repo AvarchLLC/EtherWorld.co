@@ -1,4 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
+import { promises as fs } from "node:fs";
+import path from "node:path";
 import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { CACHE_TAGS } from "@/lib/ghost";
@@ -23,6 +25,20 @@ export async function POST(request: NextRequest) {
 
   // expire: 0 → the next visitor gets fresh content (no stale-while-revalidate), which is what an editor expects.
   for (const tag of Object.values(CACHE_TAGS)) revalidateTag(tag, { expire: 0 });
+
+  // Clear cached Piper TTS MP3 if Ghost sent an updated post slug so edited articles regenerate fresh audio.
+  try {
+    const body = (await request.json()) as {
+      post?: { current?: { slug?: string }; previous?: { slug?: string } };
+    };
+    const cacheDir = process.env.TTS_CACHE_DIR || "/var/cache/etherworld-tts";
+    const slugs = [body?.post?.current?.slug, body?.post?.previous?.slug].filter(
+      (s): s is string => typeof s === "string" && /^[a-z0-9-]+$/i.test(s),
+    );
+    await Promise.all(slugs.map((s) => fs.unlink(path.join(cacheDir, `${s}.mp3`)).catch(() => {})));
+  } catch {
+    // Ignore empty or non-JSON webhook payloads
+  }
 
   return NextResponse.json({ revalidated: true, at: new Date().toISOString() });
 }
