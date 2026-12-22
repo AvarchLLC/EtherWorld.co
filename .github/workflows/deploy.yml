@@ -43,6 +43,7 @@ jobs:
           script: |
             set -e
             cd /var/www/etherworld-web
+            git config --global --get-all safe.directory | grep -qx /var/www/etherworld-web || git config --global --add safe.directory /var/www/etherworld-web
 
             if [ ! -d .git ]; then
               echo "Initializing git remote in /var/www/etherworld-web"
@@ -63,7 +64,10 @@ jobs:
             sudo -E -u etherworld-web bash -c 'cd /var/www/etherworld-web && npm run build'
             systemctl start etherworld-web
 
-            sleep 2
+            for i in 1 2 3 4 5; do
+              curl -sfI http://127.0.0.1:3000/ >/dev/null && break
+              sleep 2
+            done
             curl -sfI http://127.0.0.1:3000/ | head -n 5
 
       - name: Notify Deployment Success
