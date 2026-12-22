@@ -48,11 +48,11 @@ jobs:
             if [ ! -d .git ]; then
               echo "Initializing git remote in /var/www/etherworld-web"
               git init
-              git remote add origin https://github.com/AvarchLLC/EtherWorld.co.git
             fi
+            git remote get-url origin >/dev/null 2>&1 || git remote add origin https://github.com/AvarchLLC/EtherWorld.co.git
 
             git fetch origin main
-            git reset --hard origin/main
+            git checkout -f -B main origin/main
             chown -R etherworld-web:etherworld-web /var/www/etherworld-web
 
             sudo -u etherworld-web npm ci --no-audit --no-fund
