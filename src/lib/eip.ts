@@ -17,6 +17,7 @@ async function fetchFrontMatter(kind: EipKind, number: number): Promise<Record<s
   const { repo, dir, file } = REPOS[kind];
   const res = await fetch(`https://raw.githubusercontent.com/${repo}/master/${dir}/${file}-${number}.md`, {
     next: { revalidate: 6 * 60 * 60, tags: ["eip-meta"] },
+    signal: AbortSignal.timeout(2500),
   });
   if (!res.ok) return null;
 

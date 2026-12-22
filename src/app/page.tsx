@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { JsonLd } from "@/components/JsonLd";
@@ -225,7 +226,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <VideoShelf />
+      <Suspense fallback={null}>
+        <VideoShelf />
+      </Suspense>
 
       {/* ─────────────── Topics */}
       <section className="page-container mt-14 md:mt-20">
@@ -235,6 +238,7 @@ export default async function HomePage() {
             <li key={t.id}>
               <Link
                 href={`/tag/${t.slug}/`}
+                prefetch={false}
                 className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-4 py-2 text-sm font-semibold text-ink-2 transition-colors hover:border-hi hover:bg-surface hover:text-accent-text"
               >
                 {t.name}

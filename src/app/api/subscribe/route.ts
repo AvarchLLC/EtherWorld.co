@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { GHOST_URL } from "@/lib/site";
+import { GHOST_INTERNAL_URL, ghostInternalHeaders } from "@/lib/site";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -17,12 +17,15 @@ export async function POST(request: NextRequest) {
 
   try {
     // Recent Ghost versions require a short-lived integrity token from the same API.
-    const tokenRes = await fetch(`${GHOST_URL}/members/api/integrity-token/`, { cache: "no-store" });
+    const tokenRes = await fetch(`${GHOST_INTERNAL_URL}/members/api/integrity-token/`, {
+      headers: ghostInternalHeaders(),
+      cache: "no-store",
+    });
     const integrityToken = tokenRes.ok ? (await tokenRes.text()).trim() : undefined;
 
-    const res = await fetch(`${GHOST_URL}/members/api/send-magic-link/`, {
+    const res = await fetch(`${GHOST_INTERNAL_URL}/members/api/send-magic-link/`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: ghostInternalHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ email, emailType: "signup", integrityToken }),
       cache: "no-store",
     });

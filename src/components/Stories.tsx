@@ -13,7 +13,7 @@ function Kicker({ post }: { post: Post }) {
   const tag = kickerTag(post);
   if (!tag) return null;
   return (
-    <Link href={`/tag/${tag.slug}/`} className="kicker relative z-10 hover:underline">
+    <Link href={`/tag/${tag.slug}/`} prefetch={false} className="kicker relative z-10 hover:underline">
       {tag.name}
     </Link>
   );
@@ -70,7 +70,7 @@ export function StoryCard({ post, priority = false, excerpt = true }: { post: Po
       <div className="mt-4 flex flex-1 flex-col gap-2">
         <Kicker post={post} />
         <h3 className="story-title font-display text-[1.28rem] font-semibold leading-[1.2] tracking-[-0.015em] text-ink transition-colors">
-          <Link href={`/${post.slug}/`} className="after:absolute after:inset-0">
+          <Link href={`/${post.slug}/`} prefetch={priority} className="after:absolute after:inset-0">
             {post.title}
           </Link>
         </h3>
@@ -112,7 +112,7 @@ export function StoryRow({ post }: { post: Post }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Kicker post={post} />
         <h3 className="story-title font-display text-[1.06rem] font-semibold leading-snug text-ink transition-colors">
-          <Link href={`/${post.slug}/`} className="after:absolute after:inset-0">
+          <Link href={`/${post.slug}/`} prefetch={false} className="after:absolute after:inset-0">
             {post.title}
           </Link>
         </h3>
@@ -137,7 +137,7 @@ export function RankRow({ post, rank }: { post: Post; rank: number }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Kicker post={post} />
         <h3 className="story-title font-display text-[1.06rem] font-semibold leading-snug text-ink transition-colors">
-          <Link href={`/${post.slug}/`} className="after:absolute after:inset-0">
+          <Link href={`/${post.slug}/`} prefetch={false} className="after:absolute after:inset-0">
             {post.title}
           </Link>
         </h3>
@@ -155,7 +155,7 @@ export function WeeklyCard({ post }: { post: Post }) {
       {edition && <span aria-hidden className="numeral w-20 shrink-0 text-center text-[3.2rem]">{edition}</span>}
       <div className="min-w-0">
         <h3 className="story-title font-display text-lg font-semibold leading-snug text-white">
-          <Link href={`/${post.slug}/`} className="after:absolute after:inset-0">
+          <Link href={`/${post.slug}/`} prefetch={false} className="after:absolute after:inset-0">
             {post.title.replace(/^EtherWorld Weekly\s*[-–—]?\s*(?:Edition\s+)?/i, "Edition ")}
           </Link>
         </h3>

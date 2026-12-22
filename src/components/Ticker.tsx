@@ -12,7 +12,7 @@ export async function Ticker() {
     <ul className="ticker-track" aria-hidden={hidden || undefined}>
       {posts.map((p) => (
         <li key={p.id}>
-          <Link href={`/${p.slug}/`} tabIndex={hidden ? -1 : undefined}>
+          <Link href={`/${p.slug}/`} prefetch={false} tabIndex={hidden ? -1 : undefined}>
             {p.title}
           </Link>
         </li>

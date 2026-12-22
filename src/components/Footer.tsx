@@ -85,9 +85,9 @@ export async function Footer() {
         <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} EtherWorld.co · Content is for information only and is not financial advice.</p>
           <p className="flex gap-5">
-            <Link href="/disclaimer/" className="hover:text-accent-text">Disclaimer</Link>
-            <Link href="/privacy-policy/" className="hover:text-accent-text">Privacy</Link>
-            <Link href="/rss/" className="hover:text-accent-text">RSS</Link>
+            <Link href="/disclaimer/" prefetch={false} className="hover:text-accent-text">Disclaimer</Link>
+            <Link href="/privacy-policy/" prefetch={false} className="hover:text-accent-text">Privacy</Link>
+            <Link href="/rss/" prefetch={false} className="hover:text-accent-text">RSS</Link>
           </p>
         </div>
       </div>

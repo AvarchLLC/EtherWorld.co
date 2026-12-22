@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { GHOST_URL } from "./site";
+import { GHOST_INTERNAL_URL, ghostInternalHeaders } from "./site";
 
 /* ------------------------------------------------------------ member session */
 
@@ -19,7 +19,10 @@ export async function getMember(cookieHeader: string | null): Promise<Member | n
   const cookie = ghostCookies(cookieHeader);
   if (!cookie) return null;
 
-  const res = await fetch(`${GHOST_URL}/members/api/member/`, { headers: { Cookie: cookie }, cache: "no-store" });
+  const res = await fetch(`${GHOST_INTERNAL_URL}/members/api/member/`, {
+    headers: ghostInternalHeaders({ Cookie: cookie }),
+    cache: "no-store",
+  });
   if (res.status !== 200) return null; // 204 = no session
   return (await res.json().catch(() => null)) as Member | null;
 }
@@ -46,8 +49,11 @@ export async function getFullPost(slug: string): Promise<GatedPost | null> {
   const key = process.env.GHOST_ADMIN_API_KEY;
   if (!key) throw new Error("GHOST_ADMIN_API_KEY is not set");
 
-  const url = `${GHOST_URL}/ghost/api/admin/posts/slug/${encodeURIComponent(slug)}/?formats=html&fields=slug,visibility,html`;
-  const res = await fetch(url, { headers: { Authorization: `Ghost ${adminToken(key)}`, "Accept-Version": "v6.0" }, cache: "no-store" });
+  const url = `${GHOST_INTERNAL_URL}/ghost/api/admin/posts/slug/${encodeURIComponent(slug)}/?formats=html&fields=slug,visibility,html`;
+  const res = await fetch(url, {
+    headers: ghostInternalHeaders({ Authorization: `Ghost ${adminToken(key)}`, "Accept-Version": "v6.0" }),
+    cache: "no-store",
+  });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Ghost admin request failed: ${res.status}`);
   return ((await res.json()) as { posts: GatedPost[] }).posts[0] ?? null;

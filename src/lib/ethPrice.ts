@@ -11,6 +11,7 @@ export async function getEthPrice(): Promise<EthPrice | null> {
   try {
     const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd&include_24hr_change=true", {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(1500),
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { ethereum?: { usd?: number; usd_24h_change?: number } };

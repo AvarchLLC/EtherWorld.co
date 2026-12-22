@@ -16,7 +16,10 @@ const decodeEntities = (s: string) =>
  */
 export async function getLatestVideos(limit = 4): Promise<Video[]> {
   try {
-    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`, { next: { revalidate: 3600 } });
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(2000),
+    });
     if (!res.ok) return [];
     const xml = await res.text();
 

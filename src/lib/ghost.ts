@@ -1,5 +1,5 @@
 import "server-only";
-import { GHOST_URL } from "./site";
+import { GHOST_INTERNAL_URL, GHOST_URL, ghostInternalHeaders, POSTS_PER_PAGE } from "./site";
 import type { Author, NavGroup, NavItem, Pagination, Post, Settings, Tag } from "./types";
 
 const API_KEY = process.env.GHOST_CONTENT_API_KEY;
@@ -36,13 +36,16 @@ type CacheOpts = { revalidate?: number; tag: string };
 async function ghostFetch<T>(resource: string, query: Query, { revalidate = 300, tag }: CacheOpts): Promise<T | null> {
   if (!API_KEY) throw new Error("GHOST_CONTENT_API_KEY is not set");
 
-  const url = new URL(`${GHOST_URL}/ghost/api/content/${resource}/`);
+  const url = new URL(`${GHOST_INTERNAL_URL}/ghost/api/content/${resource}/`);
   url.searchParams.set("key", API_KEY);
   for (const [k, v] of Object.entries(query)) {
     if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
   }
 
-  const res = await fetchWithRetry(url, { next: { revalidate, tags: [tag] } });
+  const res = await fetchWithRetry(url, {
+    headers: ghostInternalHeaders(),
+    next: { revalidate, tags: [tag] },
+  });
   // Slug lookups: Ghost answers 404 for unknown slugs and 422 for malformed ones (e.g. upper-case) — both mean "not found".
   if (res.status === 404 || (res.status === 422 && resource.includes("/slug/"))) return null;
   if (!res.ok) throw new Error(`Ghost ${resource} request failed: ${res.status} ${res.statusText}`);
