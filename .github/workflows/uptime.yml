@@ -1,0 +1,40 @@
+name: Uptime Monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check EtherWorld.co endpoints
+        id: probe
+        run: |
+          check_url() {
+            local url="$1"
+            local code
+            code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$url" || echo "000")
+            if [ "$code" != "200" ]; then
+              sleep 5
+              code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$url" || echo "000")
+            fi
+            echo "$url -> HTTP $code"
+            [ "$code" = "200" ]
+          }
+
+          check_url "https://etherworld.co/"
+          check_url "https://etherworld.co/api/search/?q=ethereum"
+
+      - name: Notify Discord on Failure
+        if: failure() && secrets.DISCORD_WEBHOOK != ''
+        uses: tsickert/discord-webhook@v7.0.0
+        with:
+          webhook-url: ${{ secrets.DISCORD_WEBHOOK }}
+          embed-title: "EtherWorld.co Uptime Alert"
+          embed-description: |
+            Health check failed for https://etherworld.co/ or /api/search/?q=ethereum.
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          embed-color: 15158332
+          embed-footer-text: "GitHub Actions Uptime Monitor"
